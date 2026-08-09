@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temístocles · Estrategias de Mejora Continua · SEMS</title>
+<meta name="description" content="Temístocles — Artefacto para el diseño de estrategias de mejora continua bajo la Metodología de Marco Lógico. Supervisión SEMS, Estado de México.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css?v=1.2.1">
+</head>
+<body>
+
+<!-- ============================ PANTALLA DE ACCESO ============================ -->
+<section id="pantalla-login" class="login" hidden>
+  <div class="login__marca">
+    <div class="login__marca-inner">
+      <div class="login__logo" data-logo-sep data-logo-variante="claro"></div>
+      <p class="login__eyebrow">Subsecretaría de Educación Media Superior</p>
+      <h1 class="login__titulo">Temístocles</h1>
+      <p class="login__lema">Artefacto para la construcción de <strong>estrategias de mejora continua</strong> bajo la Metodología de Marco Lógico.</p>
+      <ul class="login__ruta">
+        <li><span>01</span> Diagnóstico del plantel e indicadores</li>
+        <li><span>02</span> Árbol de problemas</li>
+        <li><span>03</span> Árbol de objetivos</li>
+        <li><span>04</span> Delimitación de estrategias</li>
+      </ul>
+      <p class="login__pie">
+        <span class="login__pie-nombre">Eliseo Anaya Dorantes</span>
+        <span class="login__pie-cargo">Supervisor SEMS en el Estado de México</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="login__acceso">
+    <div class="login__caja">
+      <span class="pill pill--demo" id="pill-modo">Modo demostración</span>
+      <h2>Acceso al plantel</h2>
+      <p class="login__ayuda">Cada plantel accede con sus propias credenciales y trabaja únicamente sobre su información.</p>
+
+      <form id="form-login" autocomplete="off" novalidate>
+        <label class="campo">
+          <span class="campo__etiqueta">Usuario</span>
+          <input type="text" id="login-usuario" name="usuario" placeholder="p. ej. cbtis29" autocapitalize="off" spellcheck="false" required>
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Contraseña</span>
+          <span class="campo__pass">
+            <input type="password" id="login-pass" name="pass" placeholder="••••••••" required>
+            <button type="button" class="campo__ojo" id="btn-ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+
+        <p class="login__error" id="login-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn--primario btn--bloque" id="btn-entrar">Entrar</button>
+      </form>
+
+      <details class="demo" id="demo-credenciales">
+        <summary>Credenciales de prueba (fases 1–6)</summary>
+        <p class="demo__nota">Contraseña única de demostración: <code>demo2026</code>. Haz clic en una cuenta para llenar el formulario.</p>
+        <p class="demo__rotulo">Cuenta de supervisión</p>
+        <div class="demo__lista" id="demo-supervisor"></div>
+        <p class="demo__rotulo">Planteles</p>
+        <div class="demo__lista" id="demo-lista"></div>
+      </details>
+    </div>
+    <p class="login__legal">Los datos de esta fase se guardan localmente en este navegador. La conexión con el servidor institucional se habilita en la fase 7.</p>
+  </div>
+</section>
+
+<!-- ============================ APLICACIÓN ============================ -->
+<div id="pantalla-app" class="app" hidden>
+
+  <aside class="barra">
+    <div class="barra__marca">
+      <div class="barra__logo" data-logo-sep data-logo-variante="panel"></div>
+      <div class="barra__nombre">
+        <strong>Temístocles</strong>
+        <small>Mejora continua · SEMS</small>
+      </div>
+    </div>
+
+    <div class="barra__plantel" id="barra-plantel"></div>
+    <div class="barra__ciclo" id="barra-ciclo"></div>
+
+    <nav class="nav" id="nav-modulos" aria-label="Módulos"></nav>
+
+    <div class="barra__pie">
+      <button type="button" class="barra__accion" id="btn-salir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h7"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <main class="principal" id="principal">
+    <header class="cabecera">
+      <div class="cabecera__texto">
+        <p class="cabecera__ruta" id="cab-ruta">Temístocles</p>
+        <h2 id="cab-titulo">—</h2>
+        <p class="cabecera__sub" id="cab-sub"></p>
+      </div>
+      <div class="cabecera__acciones" id="cab-acciones"></div>
+    </header>
+    <div class="contenido" id="contenido"></div>
+  </main>
+</div>
+
+<div class="aviso" id="aviso" hidden></div>
+
+<!-- ============================ SCRIPTS ============================ -->
+<script src="assets/logo-sep.js?v=1.2.1"></script>
+<script src="js/estado.js?v=1.2.1"></script>
+<script src="js/logo.js?v=1.2.1"></script>
+<script src="js/login.js?v=1.2.1"></script>
+<script src="js/datos-generales.js?v=1.2.1"></script>
+<script src="js/indicadores.js?v=1.2.1"></script>
+<script src="js/arbol-problemas.js?v=1.2.1"></script>
+<script src="js/arbol-objetivos.js?v=1.2.1"></script>
+<script src="js/tabla-estrategias.js?v=1.2.1"></script>
+<script src="js/impresion.js?v=1.2.1"></script>
+<script src="js/app.js?v=1.2.1"></script>
+</body>
+</html>
