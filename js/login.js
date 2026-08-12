@@ -21,6 +21,7 @@
     var error = document.getElementById('login-error');
     var btnVer = document.getElementById('btn-ver-pass');
 
+    anunciarModo();
     listarDemo(campoUsuario, campoPass, error);
 
     btnVer.addEventListener('click', function () {
@@ -68,6 +69,25 @@
         if (alEntrar) alEntrar(res.plantel);
       });
     });
+  }
+
+  /* Conectado o no, la pantalla de acceso tiene que decir la verdad sobre
+     dónde acaba la información: es lo primero que ve un director y sería el
+     peor lugar para dejar un texto viejo. */
+  function anunciarModo() {
+    var conectado = T.nubeActiva();
+    var pastilla = document.getElementById('pill-modo');
+    var legal = document.getElementById('login-legal');
+
+    if (pastilla) {
+      pastilla.textContent = conectado ? 'Servidor institucional' : 'Modo demostración';
+      pastilla.className = 'pill ' + (conectado ? 'pill--conectado' : 'pill--demo');
+    }
+    if (legal) {
+      legal.textContent = conectado
+        ? 'Cada plantel accede con la contraseña que le entregó su supervisión. La información se guarda en el servidor institucional y queda disponible desde cualquier equipo.'
+        : 'Los datos se guardan únicamente en este navegador. Es el modo de demostración: sirve para conocer la herramienta, no para trabajar.';
+    }
   }
 
   /* La lista de credenciales de demostración sólo tiene sentido mientras

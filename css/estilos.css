@@ -91,6 +91,8 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
   padding:4px 11px;border-radius:999px;
 }
 .pill--demo{background:var(--dorado-tinte);color:var(--dorado);border:1px solid #EBDCB6}
+/* Conectado al servidor: verde institucional, no el dorado de «demostración». */
+.pill--conectado{background:#EDF3F1;color:var(--verde-medio);border:1px solid #DCE8E5}
 .pill--fase{background:var(--verde-tinte);color:var(--verde-medio);border:1px solid var(--verde-tinte-fuerte)}
 
 .campo{display:block;margin-bottom:18px}
