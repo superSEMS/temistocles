@@ -81,6 +81,7 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .btn--linea{background:var(--superficie);color:var(--verde-oscuro);border:1px solid var(--linea-fuerte)}
 .btn--linea:hover{border-color:var(--verde-medio);color:var(--verde-medio);background:var(--verde-tinte)}
 .btn--bloque{width:100%}
+.btn--sm{padding:8px 15px;font-size:13.5px}
 .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 
 .pill{
@@ -211,6 +212,29 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 
 .app{display:grid;grid-template-columns:var(--barra-ancho) 1fr;height:100vh;overflow:hidden}
 
+/* Texto sólo para lectores de pantalla. */
+.sr-solo{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
+/* Menú replegable: el contenido —sobre todo los árboles y la matriz— gana
+   toda la pantalla. Queda una franja delgada con el botón, para que el
+   menú nunca resulte irrecuperable. */
+.barra__plegar{
+  position:absolute;top:14px;right:12px;z-index:3;
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);color:rgba(230,209,148,.75);
+  transition:background .15s, color .15s, transform .2s;
+}
+.barra__plegar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.barra__plegar:hover{background:rgba(255,255,255,.18);color:#fff}
+
+.app--plegado{grid-template-columns:44px 1fr}
+.app--plegado .barra{padding:14px 6px;align-items:center}
+.app--plegado .barra > *:not(.barra__plegar){display:none}
+.app--plegado .barra__plegar{position:static;transform:rotate(180deg)}
+
 .barra{
   position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;
   padding:22px 16px 18px;
@@ -263,6 +287,29 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .barra__plantel .nombre{font-size:15px;font-weight:600;margin-top:2px;line-height:1.25}
 .barra__plantel .cct{font-family:var(--tipo-dato);font-size:13.5px;letter-spacing:1px;color:rgba(255,255,255,.62);margin-top:2px}
 
+/* Estado del respaldo en Google. Convive con el indicador de «Cambios
+   guardados» de cada módulo sin decir lo mismo: aquél habla del navegador,
+   éste del servidor. Por eso vive en la barra y no en la cabecera. */
+.barra__sinc{
+  position:relative;z-index:1;margin-top:11px;display:flex;align-items:center;gap:8px;
+  padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:500;line-height:1.3;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.82);
+}
+.barra__sinc-icono{
+  flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:700;line-height:1;
+}
+.sinc--listo .barra__sinc-icono{background:rgba(15,169,88,.9);color:#fff}
+.sinc--pendiente .barra__sinc-icono{background:rgba(230,209,148,.9);color:#3A2E0B}
+.sinc--enviando .barra__sinc-icono{background:rgba(255,255,255,.28);color:#fff;animation:sincGira 1.1s linear infinite}
+.sinc--sinred{background:rgba(242,161,4,.16);border-color:rgba(242,161,4,.42)}
+.sinc--sinred .barra__sinc-icono{background:#F2A104;color:#3A2E0B}
+.sinc--sesion{background:rgba(214,40,40,.2);border-color:rgba(214,40,40,.5)}
+.sinc--sesion .barra__sinc-icono{background:#D62828;color:#fff}
+@keyframes sincGira{to{transform:rotate(360deg)}}
+/* Con el menú replegado sólo queda la franja: el aviso no cabe. */
+.app--plegado .barra__sinc{display:none}
+
 .barra__ciclo{position:relative;z-index:1;margin-top:9px;display:flex;flex-direction:column;gap:5px}
 .barra__ciclo .rotulo{
   font-family:var(--tipo-dato);font-size:11.5px;font-weight:600;letter-spacing:1.3px;
@@ -280,6 +327,28 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .barra__ciclo select:hover{background-color:rgba(255,255,255,.14);border-color:rgba(230,209,148,.45)}
 .barra__ciclo select:focus{outline:none;border-color:var(--crema);box-shadow:0 0 0 3px rgba(230,209,148,.18)}
 .barra__ciclo option{color:var(--texto);background:#fff}
+
+/* Autoría del artefacto, encima de la línea que cierra la barra. Discreta a
+   propósito: el nombre se lee, no se impone. El filete dorado la ata a la
+   identidad institucional sin necesidad de un rótulo que la explique. */
+.barra__autoria{
+  position:relative;z-index:1;margin-top:16px;padding-left:12px;
+  display:flex;flex-direction:column;gap:1px;
+}
+.barra__autoria::before{
+  content:"";position:absolute;left:0;top:3px;bottom:3px;width:2px;border-radius:2px;
+  background:rgba(230,209,148,.5);
+}
+.barra__autoria-nombre{
+  font-family:var(--tipo-titulo);font-size:13.5px;font-weight:600;
+  color:rgba(255,255,255,.78);letter-spacing:.2px;line-height:1.25;
+}
+.barra__autoria-cargo{
+  font-family:var(--tipo-dato);font-size:10.5px;font-weight:500;letter-spacing:.7px;
+  text-transform:uppercase;color:rgba(230,209,148,.6);line-height:1.3;
+}
+/* Replegada, la barra es una franja de 44 px: no hay dónde ponerla. */
+.app--plegado .barra__autoria{display:none}
 
 .barra__pie{position:relative;z-index:1;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.13)}
 .barra__accion{
@@ -354,6 +423,14 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
    ========================================================================== */
 
 .modulo{display:flex;flex-direction:column;gap:20px;max-width:1040px}
+/* El tope de 1040px cuida la longitud de línea en los módulos de captura.
+   Un diagrama no lee por líneas de texto: el árbol de problemas aprovecha
+   el ancho disponible, que es lo que permite ver ramas de 4 y 5 columnas. */
+/* Sin tope: estos módulos son un diagrama y una matriz, no columnas de
+   texto, así que aprovechan toda la superficie disponible —que crece al
+   replegar el menú—. El largo de línea de la prosa ya está acotado en
+   `.seccion__ayuda`, que es donde importa. */
+.modulo--amplio{max-width:none}
 .modulo .tarjeta{padding:26px 28px}
 .seccion{padding-top:22px;border-top:1px solid var(--linea)}
 .seccion:first-child{padding-top:0;border-top:none}
@@ -458,10 +535,66 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .indicador__nota{font-size:12px;color:var(--texto-suave);line-height:1.35}
 .indicador--negativo::before{background:var(--guinda)}
 .indicador--negativo .indicador__valor{color:var(--guinda)}
-.indicador--proyectado{background:var(--dorado-tinte);border-color:#EBDCB6}
-.indicador--proyectado::before{background:var(--dorado)}
-.indicador--proyectado .indicador__rotulo{color:var(--dorado)}
-.indicador--proyectado .indicador__nota{color:#8A6E22;font-style:italic}
+
+/* Proporciones de aprovechamiento (estudiantes por recurso): neutras,
+   no son un resultado de desempeño que pueda leerse en bueno/malo. */
+.indicador--razon{background:var(--fondo);border-color:var(--linea-fuerte)}
+.indicador--razon::before{background:var(--texto-tenue)}
+.indicador--razon .indicador__rotulo{color:var(--texto-suave)}
+.indicador--razon .indicador__valor{color:var(--verde-oscuro)}
+
+/* Muestra de la encuesta (percepción estudiantil): deliberadamente aparte
+   de la tabla de indicadores de abajo —es el dato que gobierna todos sus
+   porcentajes, no un renglón más de la encuesta—. Acento dorado, mismo
+   lenguaje que el resto de la herramienta usa para "dato que encabeza o
+   contextualiza" (pill--ciclo, nota-suave--dorada). */
+.muestra-encuesta{
+  background:var(--dorado-tinte);border:1px solid #EBDCB6;border-radius:var(--radio-sm);
+  padding:20px 22px;margin-bottom:20px;
+}
+.muestra-encuesta__titulo{
+  font-family:var(--tipo-dato);font-size:12px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--dorado);margin-bottom:5px;
+}
+.muestra-encuesta__ayuda{font-size:13px;color:#6B5316;max-width:64ch;margin-bottom:16px}
+.muestra-encuesta__grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;
+  padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #EBDCB6;
+}
+.muestra-encuesta__campo{display:flex;flex-direction:column;gap:6px}
+.muestra-encuesta__campo span{
+  font-family:var(--tipo-dato);font-size:11.5px;font-weight:600;letter-spacing:.5px;
+  text-transform:uppercase;color:#6B5316;
+}
+.muestra-encuesta__campo input{
+  padding:10px 12px;border:1px solid #DCC788;border-radius:9px;background:#fff;
+  font-family:var(--tipo-titulo);font-size:19px;font-weight:700;color:var(--verde-oscuro);width:100%;
+  transition:border-color .15s, box-shadow .15s;
+}
+.muestra-encuesta__campo input:focus{outline:none;border-color:var(--dorado);box-shadow:0 0 0 3px rgba(165,127,44,.18)}
+.muestra-encuesta__campo input.campo-invalido{border-color:var(--guinda);background:var(--guinda-tinte);color:var(--guinda)}
+.muestra-encuesta__stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px 20px}
+.muestra-encuesta__stat{display:flex;flex-direction:column;gap:3px}
+.muestra-encuesta__valor{font-family:var(--tipo-titulo);font-size:23px;font-weight:700;color:var(--verde-oscuro)}
+.muestra-encuesta__valor--alerta{color:var(--guinda)}
+.muestra-encuesta__rotulo{font-size:11.5px;color:#6B5316}
+
+/* Generación en curso: seguimiento auto-detectado, una tarjeta por
+   generación sin concluir. Deliberadamente distinto del bloque
+   `.indicador` —esto no es un resultado, es una proyección en marcha—. */
+.generaciones-en-curso{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:4px}
+.generacion-curso{background:var(--fondo);border:1px solid var(--linea-fuerte);border-radius:var(--radio-sm);padding:16px 18px}
+.generacion-curso__cabeza{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.generacion-curso__titulo{font-family:var(--tipo-titulo);font-size:17px;font-weight:600;color:var(--verde-oscuro)}
+.generacion-curso__semestre{
+  font-family:var(--tipo-dato);font-size:11.5px;font-weight:700;letter-spacing:.5px;
+  color:var(--verde-medio);background:var(--verde-tinte);padding:3px 10px;border-radius:999px;white-space:nowrap;
+}
+.generacion-curso__nota{font-size:12px;color:var(--texto-tenue);margin-top:5px}
+.generacion-curso__retencion{font-size:13.5px;color:var(--texto-suave);margin-top:14px}
+.generacion-curso__retencion strong{font-family:var(--tipo-titulo);font-size:23px;color:var(--verde-oscuro);margin-left:7px}
+.generacion-curso--baja{border-color:#E8D2DA}
+.generacion-curso--baja .generacion-curso__retencion strong{color:var(--guinda)}
 
 .grupo-turno{margin-top:20px}
 .grupo-turno:first-of-type{margin-top:14px}
@@ -475,12 +608,28 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .tabla-mod--densa input[type=text]{max-width:130px;padding:6px 8px;text-align:center}
 .tabla-mod .celda-matricula{font-weight:700;color:var(--verde-medio);background:var(--verde-tinte)}
 .tabla-mod .celda-vacia{color:var(--texto-tenue)}
+.tabla-mod .fila-subtotal td{
+  font-weight:700;background:var(--verde-tinte);color:var(--verde-oscuro);
+  border-top:2px solid var(--verde-tinte-fuerte);
+}
+.tabla-mod .celda-subtotal{color:var(--verde-oscuro)}
+.tabla-mod .celda-total{font-weight:800;color:var(--guinda);background:var(--guinda-tinte)}
+.total-general{margin-top:11px;font-size:14px;color:var(--texto-suave)}
+.total-general strong{color:var(--verde-oscuro);font-size:16.5px;font-weight:800;margin-left:4px}
 .tabla-mod .fila-grupo td{
   background:var(--dorado-tinte);font-family:var(--tipo-dato);font-size:11.5px;font-weight:700;
   letter-spacing:.9px;text-transform:uppercase;color:var(--dorado);text-align:left;padding:6px 10px;
 }
 .tabla-mod .fila-carrera td:first-child{color:var(--dorado)}
 .tabla-mod .valor-alerta{color:var(--guinda);font-weight:700;background:var(--guinda-tinte)}
+.tabla-mod input.campo-invalido{border-color:var(--guinda);background:var(--guinda-tinte);color:var(--guinda)}
+.tabla-mod input.campo-invalido:focus{box-shadow:0 0 0 3px rgba(97,18,50,.15)}
+.tabla-mod .celda-promedio{font-weight:700;color:var(--verde-oscuro);background:var(--verde-tinte)}
+.tabla-mod thead tr:first-child th{border-bottom:1px solid rgba(255,255,255,.35)}
+.tabla-mod .valor-na{
+  display:inline-block;width:100%;text-align:center;color:var(--texto-tenue);
+  text-decoration:line-through;text-decoration-color:var(--texto-tenue);
+}
 .btn-quitar{
   width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
   color:var(--texto-tenue);font-size:12px;
@@ -494,15 +643,55 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 .alternador__btn:hover{color:var(--verde-medio)}
 .alternador__btn.activo{background:var(--verde-medio);color:#fff}
 
-.graficas{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px;margin-top:16px}
-.grafica figcaption{
-  font-family:var(--tipo-dato);font-size:12.5px;font-weight:600;letter-spacing:.9px;
-  text-transform:uppercase;color:var(--verde-oscuro);margin-bottom:6px;
+.grafica-grupo__rotulo{
+  font-family:var(--tipo-dato);font-size:11.5px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;color:var(--texto-tenue);margin:16px 0 7px;
 }
-.grafica svg{width:100%;height:auto;display:block;overflow:hidden}
-.leyenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.grafica-grupo__rotulo:first-of-type{margin-top:18px}
+
+.graficas-combinadas{display:flex;flex-direction:column;gap:24px;margin-top:18px}
+
+.grafica-combinada{background:var(--fondo);border:1px solid var(--linea);border-radius:var(--radio-sm);padding:18px 20px 16px}
+.grafica-combinada__cabeza{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+.grafica-combinada__titulo{
+  font-family:var(--tipo-dato);font-size:12.5px;font-weight:700;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--verde-oscuro);
+}
+.enlace-tabla{
+  font-family:var(--tipo-dato);font-size:12px;font-weight:600;letter-spacing:.4px;
+  color:var(--verde-medio);padding:4px 9px;border-radius:7px;transition:.15s;
+}
+.enlace-tabla:hover{background:var(--verde-tinte);color:var(--verde-oscuro)}
+
+.grafica-lienzo{position:relative}
+.grafica-lienzo svg{width:100%;height:auto;display:block;overflow:visible}
+.grafica-rejilla{stroke:var(--linea);stroke-width:1}
+.grafica-eje-y,.grafica-eje-x{font-family:var(--tipo-dato);font-size:10px;fill:var(--texto-tenue)}
+.grafica-linea{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.grafica-punto{pointer-events:none}
+.grafica-cruce{stroke:var(--texto-tenue);stroke-width:1;stroke-dasharray:2,2}
+.grafica-overlay{cursor:crosshair}
+
+.grafica-tooltip{
+  position:absolute;z-index:10;pointer-events:none;min-width:152px;
+  background:var(--superficie);border:1px solid var(--linea);border-radius:9px;
+  box-shadow:var(--sombra-alta);padding:10px 12px;font-size:12.5px;
+}
+.grafica-tooltip__periodo{
+  font-family:var(--tipo-dato);font-size:11px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--texto-tenue);margin-bottom:6px;
+}
+.grafica-tooltip__fila{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:2px 0}
+.grafica-tooltip__clave{display:flex;align-items:center;gap:7px;color:var(--texto-suave)}
+.grafica-tooltip__clave i{width:10px;height:3px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.grafica-tooltip__fila strong{color:var(--texto);font-weight:700}
+
+.leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:10px}
 .leyenda__item{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--texto-suave)}
-.leyenda__item i{width:11px;height:3px;border-radius:2px;display:inline-block}
+.leyenda__linea{width:14px;height:3px;border-radius:2px;display:inline-block}
+.leyenda__nota{font-size:11.5px;color:var(--texto-tenue);font-style:italic}
+
+.tabla-datos-grafica{margin-top:4px}
 
 .vacio{
   padding:34px 26px;text-align:center;border:1px dashed var(--linea-fuerte);
@@ -510,6 +699,197 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 }
 .vacio__titulo{font-family:var(--tipo-titulo);font-size:17px;font-weight:600;color:var(--verde-oscuro);margin-bottom:5px}
 .vacio__texto{font-size:13.5px;color:var(--texto-suave);max-width:52ch;margin:0 auto}
+
+/* ==========================================================================
+   Árbol de problemas (fase 4)
+   ========================================================================== */
+
+/* Estructura: la forma se decide antes que el contenido, y por eso vive en
+   su propia tarjeta, separada de la superficie de escritura. */
+.estructura{display:flex;flex-wrap:wrap;align-items:flex-start;gap:22px 34px}
+.estructura__principal{display:flex;flex-direction:column;gap:6px}
+.estructura__principal > span,
+.estructura__rotulo{
+  font-family:var(--tipo-dato);font-size:12px;font-weight:600;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--texto-suave);
+}
+.estructura__principal select{
+  padding:10px 34px 10px 14px;border:1px solid var(--linea-fuerte);border-radius:9px;
+  background:#fff;font-family:var(--tipo-titulo);font-size:19px;font-weight:700;color:var(--verde-oscuro);
+}
+.estructura__subs{display:flex;flex-direction:column;gap:8px}
+.estructura__ramas{display:flex;flex-wrap:wrap;gap:9px}
+.estructura__rama{
+  display:flex;align-items:center;gap:9px;padding:7px 11px;
+  border:1px solid var(--linea-fuerte);border-radius:999px;background:var(--fondo);
+  transition:border-color .15s, background .15s;
+}
+.estructura__rama > span{font-size:13px;color:var(--texto-suave)}
+.estructura__rama select{
+  border:none;background:transparent;font-family:var(--tipo-titulo);
+  font-size:16px;font-weight:700;color:var(--verde-oscuro);padding-right:16px;
+}
+.estructura__rama.rama-activa{border-color:var(--verde-medio);background:var(--verde-tinte)}
+.arbol-resumen{font-size:13px;color:var(--texto-suave);margin-top:16px}
+
+/* Señales del diagnóstico: puente con la fase 3, para que el árbol se
+   construya sobre lo capturado y no sobre impresiones. */
+.senales{
+  border:1px solid var(--linea-fuerte);border-radius:var(--radio-sm);
+  background:var(--fondo);padding:12px 16px;margin-bottom:18px;
+}
+.senales__titulo{
+  cursor:pointer;font-family:var(--tipo-dato);font-size:12px;font-weight:700;
+  letter-spacing:.8px;text-transform:uppercase;color:var(--verde-medio);
+  display:flex;align-items:center;gap:9px;list-style:none;
+}
+.senales__titulo::-webkit-details-marker{display:none}
+.senales__titulo::before{content:"▸";font-size:11px;transition:transform .15s}
+.senales[open] .senales__titulo::before{transform:rotate(90deg)}
+.senales__cuenta{
+  background:var(--verde-tinte);color:var(--verde-medio);border-radius:999px;
+  padding:1px 8px;font-size:11px;
+}
+.senales__ayuda{font-size:12.5px;color:var(--texto-suave);margin:11px 0 10px;max-width:70ch}
+.senales__lista{display:flex;flex-wrap:wrap;gap:7px}
+.senal{
+  border:1px solid var(--linea-fuerte);border-radius:999px;background:var(--superficie);
+  padding:6px 13px;font-size:13px;color:var(--texto);text-align:left;
+  transition:border-color .15s, background .15s, color .15s;
+}
+.senal:hover{border-color:var(--verde-medio);background:var(--verde-tinte);color:var(--verde-oscuro)}
+.senal--alerta{border-color:#E8D2DA;background:var(--guinda-tinte);color:var(--guinda)}
+.senal--alerta:hover{border-color:var(--guinda);background:var(--guinda-tinte);color:var(--guinda)}
+
+/* El árbol es la superficie de escritura, no sólo un dibujo: cada nodo
+   contiene su propio campo. Disposición canónica de la MML —efectos hacia
+   arriba, causas hacia abajo—; guinda para lo que el problema provoca,
+   dorado para lo que lo origina, y el problema central en verde
+   institucional por ser el eje del que penden los dos lados. */
+.arbol-envoltura{overflow-x:auto;padding:2px 2px 6px}
+.arbol{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:min-content}
+.arbol__nivel{
+  font-family:var(--tipo-dato);font-size:11.5px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--texto-tenue);padding:2px 0;
+}
+.arbol__sin-ramas{font-size:13.5px;color:var(--texto-tenue);font-style:italic;margin-top:16px;text-align:center}
+/* Una columna por rama, siempre en una sola fila: si se envolvieran, el
+   dibujo dejaría de leerse como un árbol. */
+.arbol__ramas{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(auto,1fr);
+  gap:14px;width:100%;
+}
+.arbol__ramas--efectos{align-items:end}
+.arbol__ramas--causas{align-items:start}
+/* El ancho mínimo de cada columna depende de cuántos sub-niveles tenga,
+   porque van lado a lado; `--subs` lo fija el módulo al dibujar. */
+.arbol__rama{
+  display:flex;flex-direction:column;align-items:stretch;gap:7px;
+  min-width:max(210px, calc(var(--subs,1) * 152px + (var(--subs,1) - 1) * 7px));
+  border-radius:var(--radio-sm);transition:background .15s;
+}
+/* Sub-niveles lado a lado, no apilados: aprovechan el ancho y el
+   contenido se lee mejor. Cada uno se alinea hacia el nodo del que
+   depende —los sub-efectos cuelgan hacia su efecto, que está debajo; las
+   sub-causas hacia su causa, que está encima—. */
+.arbol__subs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.arbol__ramas--efectos .arbol__subs{align-items:end}
+.arbol__ramas--causas .arbol__subs{align-items:start}
+.arbol__enlace{display:block;width:2px;height:12px;background:var(--linea-fuerte);margin:0 auto;border-radius:1px}
+.arbol__tronco{display:block;width:2px;height:18px;background:var(--linea-fuerte);border-radius:1px}
+
+/* Resaltado de rama: vuelve visible, sólo cuando hace falta, que la Causa N
+   y el Efecto N son la misma rama aunque el dibujo los separe. */
+.arbol__rama.rama-activa{background:rgba(30,91,79,.06)}
+.arbol__rama.rama-activa .arbol__nodo{border-color:var(--verde-medio)}
+
+.arbol__nodo{
+  border:1px solid var(--linea-fuerte);border-radius:var(--radio-sm);
+  padding:9px 12px 10px;background:var(--superficie);
+  display:flex;flex-direction:column;gap:2px;transition:border-color .15s;
+}
+.arbol__etiqueta{
+  font-family:var(--tipo-dato);font-size:10.5px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--texto-tenue);
+}
+.arbol__campo{
+  width:100%;border:none;background:transparent;resize:none;overflow:hidden;
+  font-family:inherit;font-size:13.5px;line-height:1.42;color:var(--texto);
+  padding:1px 0 0;display:block;
+}
+.arbol__campo:focus{outline:none}
+.arbol__campo::placeholder{color:var(--texto-tenue);font-style:italic}
+.arbol__nodo:focus-within{border-color:var(--verde-medio);box-shadow:0 0 0 3px rgba(30,91,79,.12)}
+.arbol__nodo--efecto{background:var(--guinda-tinte);border-color:#E8D2DA}
+.arbol__nodo--efecto .arbol__etiqueta{color:var(--guinda)}
+.arbol__nodo--causa{background:var(--dorado-tinte);border-color:#EBDCB6}
+.arbol__nodo--causa .arbol__etiqueta{color:var(--dorado)}
+.arbol__nodo--sub{padding:7px 11px 8px}
+.arbol__nodo--sub .arbol__campo{font-size:12.5px}
+.arbol__nodo--vacio{border-style:dashed}
+
+.arbol__central{
+  background:var(--verde-oscuro);border-radius:var(--radio-sm);
+  padding:15px 22px;display:flex;flex-direction:column;gap:4px;align-items:center;
+  width:min(680px,100%);text-align:center;box-shadow:var(--sombra);
+}
+.arbol__central .arbol__etiqueta{color:var(--crema)}
+.arbol__central .arbol__campo{
+  font-family:var(--tipo-titulo);font-size:17px;font-weight:600;color:#fff;text-align:center;
+}
+.arbol__central .arbol__campo::placeholder{color:rgba(255,255,255,.58);font-family:var(--tipo-cuerpo);font-size:14px}
+.arbol__central--vacio{background:#0B3F38}
+.arbol__central:focus-within{box-shadow:0 0 0 3px rgba(165,127,44,.45)}
+
+/* Aviso didáctico del error más común: enunciar el problema como la
+   ausencia de su solución. Aconseja, nunca bloquea. */
+.nodo__aviso{
+  margin-top:7px;padding:7px 10px;border-left:3px solid var(--crema);
+  background:var(--dorado-tinte);border-radius:0 6px 6px 0;
+  font-size:12px;line-height:1.4;color:#6B5316;text-align:left;
+}
+.arbol > .nodo__aviso{max-width:min(680px,100%);margin-top:9px}
+
+/* ==========================================================================
+   Árbol de objetivos (fase 5)
+   ========================================================================== */
+
+/* Mismo dibujo que el árbol de problemas, otra semántica. La mitad de
+   abajo conserva el dorado —son las raíces en los dos árboles: causas allá,
+   medios aquí—, y la de arriba pasa de guinda a verde: deja de ser lo que
+   el problema provoca y se vuelve lo que el objetivo logra. */
+.arbol__nodo--fin{background:var(--verde-tinte);border-color:var(--verde-tinte-fuerte)}
+.arbol__nodo--fin .arbol__etiqueta{color:var(--verde-medio)}
+.arbol__nodo--medio{background:var(--dorado-tinte);border-color:#EBDCB6}
+.arbol__nodo--medio .arbol__etiqueta{color:var(--dorado)}
+
+/* Enunciado del que proviene cada recuadro: referencia mientras se
+   reescribe, deliberadamente discreta para no competir con lo redactado. */
+.arbol__origen{
+  margin-top:7px;padding-top:7px;border-top:1px dashed var(--linea-fuerte);
+  font-size:11.5px;line-height:1.4;color:var(--texto-tenue);font-style:italic;text-align:left;
+}
+.arbol__origen span{
+  display:block;font-family:var(--tipo-dato);font-size:10px;font-weight:700;
+  letter-spacing:.7px;text-transform:uppercase;font-style:normal;margin-bottom:2px;
+}
+.arbol > .arbol__origen{max-width:min(680px,100%);margin-top:9px;border-top:none}
+
+/* Enunciado aún sin reescribir: no es un error, es trabajo pendiente, y
+   recién generado lo están todos. Por eso es una marca junto a la
+   etiqueta y no un párrafo: dieciséis párrafos idénticos harían ilegible
+   el árbol justo cuando hay que leerlo entero. */
+.arbol__marca{
+  margin-left:7px;padding:1px 7px;border-radius:999px;font-style:normal;
+  background:var(--superficie);border:1px dashed var(--linea-fuerte);
+  color:var(--texto-tenue);font-size:9.5px;letter-spacing:.5px;
+}
+.arbol__central .arbol__marca{background:transparent;border-color:rgba(230,209,148,.5);color:var(--crema)}
+
+.transformacion{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:6px}
+.transformacion__avance{display:flex;flex-direction:column;gap:2px}
+.transformacion__cifra{font-family:var(--tipo-titulo);font-size:26px;font-weight:700;color:var(--verde-oscuro);line-height:1.1}
+.transformacion__rotulo{font-size:12.5px;color:var(--texto-suave);max-width:52ch}
 
 /* ==========================================================================
    Adaptable
@@ -559,6 +939,11 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
 
   .barra__pie{margin-top:9px;padding-top:9px}
   .barra__accion{width:auto;padding:7px 13px;font-size:13px}
+  /* Replegar no aplica cuando la barra ya es un encabezado horizontal. */
+  .barra__plegar{display:none}
+  .app--plegado{grid-template-columns:minmax(0,1fr)}
+  .app--plegado .barra > *:not(.barra__plegar){display:block}
+  .app--plegado .barra{padding:14px 16px 12px}
 
   .cabecera{position:static;flex-direction:column;align-items:flex-start;padding:18px 18px 14px}
   .cabecera h2{font-size:23px}
@@ -567,14 +952,645 @@ code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:.9em;backgr
   .pendiente__cabeza h3{font-size:20px}
   .aviso{bottom:20px;padding:10px 18px;font-size:13.5px;max-width:calc(100% - 36px);text-align:center}
 
-  /* Sin mínimo de columna: las gráficas se apilan y encogen al ancho real. */
-  .graficas{grid-template-columns:minmax(0,1fr);gap:18px}
   .indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}
   .indicador__valor{font-size:26px}
+  .grafica-tooltip{min-width:132px;font-size:12px;padding:8px 10px}
+  .grafica-combinada{padding:14px 14px 12px}
+
+  .arbol__central{padding:14px 16px}
+  .arbol__central .arbol__campo{font-size:15.5px}
+}
+
+/* El árbol se sostiene como diagrama mientras haya ancho para ello —a
+   partir de 900px la barra lateral ya liberó la pantalla completa—. En
+   teléfono el dibujo no es utilizable para escribir dentro, así que las
+   ramas se apilan en una sola columna: se pierde la figura, no el
+   contenido ni la estructura, porque cada recuadro conserva su etiqueta
+   (Causa 1, Sub-causa 1.1). */
+@media (max-width:700px){
+  .arbol__ramas{grid-auto-flow:row;grid-auto-columns:auto;gap:9px}
+  .arbol__ramas--efectos,
+  .arbol__ramas--causas{align-items:stretch}
+  .arbol__rama{gap:9px;min-width:0}
+  /* Sin ancho para ponerlos en fila, los sub-niveles vuelven a apilarse. */
+  .arbol__subs{grid-auto-flow:row;gap:9px}
+  .arbol__ramas--efectos .arbol__subs,
+  .arbol__ramas--causas .arbol__subs{align-items:stretch}
+  .arbol__enlace,.arbol__tronco{display:none}
+  .arbol__nivel{align-self:flex-start;padding-top:10px}
+  .arbol__central{width:100%}
+  .estructura{gap:18px}
 }
 
 /* ==========================================================================
-   Impresión (base; el informe consolidado se define en la fase 6)
+   Matriz de estrategias (fase 6)
+   ========================================================================== */
+
+.objetivo-heredado{
+  margin-top:16px;padding:14px 18px;background:var(--verde-tinte);
+  border:1px solid var(--verde-tinte-fuerte);border-radius:var(--radio-sm);
+}
+.objetivo-heredado__rotulo{
+  display:block;font-family:var(--tipo-dato);font-size:11px;font-weight:700;
+  letter-spacing:.8px;text-transform:uppercase;color:var(--verde-medio);margin-bottom:3px;
+}
+.objetivo-heredado__texto{font-family:var(--tipo-titulo);font-size:17px;font-weight:600;color:var(--verde-oscuro);line-height:1.35}
+
+.tabla-matriz{min-width:1150px}
+.tabla-matriz td{vertical-align:top;text-align:left}
+.tabla-matriz textarea{
+  width:100%;min-width:150px;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:7px 9px;font-family:inherit;font-size:13px;line-height:1.35;color:var(--texto);
+  background:#fff;resize:vertical;
+}
+.tabla-matriz textarea:focus{outline:none;border-color:var(--verde-medio);box-shadow:0 0 0 3px rgba(30,91,79,.12)}
+.tabla-matriz select{max-width:none;width:100%;min-width:160px;margin:0}
+
+/* Lo heredado del árbol de objetivos no se edita aquí: se distingue del
+   resto para que se lea como referencia y no como campo en blanco. */
+/* Sin un mínimo, el reparto automático de la tabla estrujaba estas
+   columnas y el enunciado heredado se partía en seis renglones. */
+.matriz__heredado{
+  background:var(--fondo);font-size:13px;color:var(--texto-suave);
+  min-width:154px;max-width:230px;font-weight:400;
+}
+.tabla-matriz td.matriz__heredado:first-child{color:var(--verde-oscuro);font-weight:500}
+.matriz__clave{
+  display:inline-block;font-family:var(--tipo-dato);font-size:10.5px;font-weight:700;
+  letter-spacing:.6px;color:var(--verde-medio);background:var(--verde-tinte);
+  border-radius:999px;padding:1px 7px;margin-right:7px;
+}
+
+/* Cabecera de rama: el medio y el fin se escriben una vez por grupo en vez
+   de repetirse en cada renglón. */
+.fila-rama td{
+  background:var(--verde-tinte);color:var(--verde-oscuro);text-transform:none;
+  letter-spacing:0;font-family:var(--tipo-cuerpo);font-size:13px;padding:9px 10px;
+  text-align:left;
+}
+.fila-rama__caja{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.fila-rama__num{
+  font-family:var(--tipo-dato);font-size:11px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--verde-medio);
+}
+.fila-rama__par{color:var(--texto)}
+.fila-rama__flecha{color:var(--dorado);font-size:16px;line-height:1}
+
+/* Encabezado de columnas repetido bajo la franja de cada rama: la franja
+   dorada nombra la rama y la verde, de inmediato, lo que se le pide. */
+.tabla-matriz .fila-columnas th{
+  border-radius:0;padding:7px 10px;font-size:11px;
+  border-bottom:1px solid var(--verde-tinte-fuerte);
+}
+.tabla-matriz .fila-columnas th:first-child,
+.tabla-matriz .fila-columnas th:last-child{border-radius:0}
+.fila-rama__par em{
+  font-family:var(--tipo-dato);font-size:10.5px;font-weight:700;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--dorado);font-style:normal;margin-right:5px;
+}
+
+/* El ancho sobrante se reparte entre los campos que se escriben; lo
+   heredado se queda acotado, porque es referencia y no captura. */
+.matriz__accion{min-width:254px;width:24%}
+.matriz__accion textarea{min-width:234px}
+.matriz__indicador{min-width:254px;width:19%}
+.matriz__evidencia{min-width:178px;width:17%}
+.matriz__responsable{min-width:168px;width:14%}
+.matriz__libre{
+  width:100%;margin-top:6px;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:6px 9px;font-size:12.5px;background:#fff;
+}
+
+/* Línea base y meta en la misma celda: la relación "de X a Y" es justo lo
+   que hay que leer de un golpe. */
+.matriz__base-meta{
+  display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;
+  margin-top:9px;padding-top:9px;border-top:1px dashed var(--linea-fuerte);
+}
+.matriz__base-meta label{display:flex;flex-direction:column;gap:3px}
+.matriz__base-meta span{
+  font-family:var(--tipo-dato);font-size:10px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--texto-tenue);
+}
+.matriz__base-meta label{flex:1;min-width:0}
+.matriz__base-meta input{
+  width:100%;text-align:center;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:6px 4px;font-family:var(--tipo-titulo);font-size:15px;font-weight:700;color:var(--verde-oscuro);background:#fff;
+}
+.matriz__fecha{
+  width:100%;min-width:120px;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:7px 8px;font-family:inherit;font-size:13px;color:var(--texto);background:#fff;
+}
+.matriz__fecha:focus{outline:none;border-color:var(--verde-medio);box-shadow:0 0 0 3px rgba(30,91,79,.12)}
+.matriz__flecha{color:var(--texto-tenue);font-size:15px;padding-bottom:6px}
+.matriz__unidad{font-size:12px;color:var(--texto-suave);padding-bottom:7px}
+.matriz__nota{display:block;margin-top:5px;font-size:11px;color:var(--texto-tenue);font-style:italic}
+
+/* --- Informe consolidado y respaldo (tarjeta del módulo) --- */
+.revision{border-radius:var(--radio-sm);padding:14px 18px;margin-bottom:20px}
+.revision--pendiente{background:var(--dorado-tinte);border:1px solid #EBDCB6}
+.revision--completa{background:var(--verde-tinte);border:1px solid var(--verde-tinte-fuerte)}
+.revision__titulo{
+  font-family:var(--tipo-dato);font-size:12px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;margin-bottom:7px;
+}
+.revision--pendiente .revision__titulo{color:var(--dorado)}
+.revision--completa .revision__titulo{color:var(--verde-medio)}
+.revision__lista{list-style:none;display:grid;gap:4px;margin-bottom:9px}
+.revision__lista li{position:relative;padding-left:16px;font-size:13px;color:#6B5316;line-height:1.4}
+.revision__lista li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--dorado)}
+.revision__nota{font-size:12.5px;color:var(--texto-suave)}
+.revision--pendiente .revision__nota{color:#6B5316}
+
+.informe__rotulo{
+  font-family:var(--tipo-dato);font-size:12px;font-weight:600;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--texto-suave);margin-bottom:9px;
+}
+.informe__acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.respaldo{margin-top:26px;padding-top:20px;border-top:1px solid var(--linea)}
+.respaldo__nota{font-size:13px;color:var(--texto-suave);max-width:70ch;margin-bottom:2px}
+
+/* --- Fechas en la matriz: apiladas, porque un campo de fecha es mucho más
+   ancho que un número y en horizontal forzaría a la tabla a desplazarse. --- */
+.matriz__fechas{min-width:158px}
+.matriz__fecha-campo{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.matriz__fecha-campo:last-of-type{margin-bottom:0}
+.matriz__fecha-campo > span{
+  font-family:var(--tipo-dato);font-size:10px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--texto-tenue);
+}
+.matriz__fecha-campo input{
+  width:100%;min-width:120px;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:6px 8px;font-family:inherit;font-size:12.5px;color:var(--texto);background:#fff;
+}
+.matriz__fecha-campo input:focus{outline:none;border-color:var(--verde-medio);box-shadow:0 0 0 3px rgba(30,91,79,.12)}
+.matriz__nota--error{color:var(--guinda);font-style:normal}
+
+/* ==========================================================================
+   Cronograma (fase 6)
+   Diagrama de barras sobre una retícula mensual. Las barras se posicionan
+   en porcentaje sobre el rango completo, así que la retícula y las barras
+   coinciden aunque cambie el ancho disponible.
+   ========================================================================== */
+
+.crono{--ficha:300px;margin-top:6px;min-width:760px}
+.crono__cabeza{display:grid;grid-template-columns:var(--ficha) 1fr;align-items:end;gap:0}
+.crono__ficha--titulo{
+  font-family:var(--tipo-dato);font-size:11px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--verde-medio);padding:0 12px 8px 0;
+}
+.crono__meses{
+  display:grid;grid-template-columns:repeat(var(--meses), minmax(0, 1fr));
+  border-bottom:1px solid var(--linea-fuerte);
+}
+.crono__mes{
+  font-family:var(--tipo-dato);font-size:11px;font-weight:600;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--texto-suave);text-align:center;
+  padding:0 2px 6px;border-left:1px solid var(--linea);
+}
+.crono__mes:first-child{border-left:none}
+
+/* La retícula vive en el cuerpo, para que las líneas de mes recorran todas
+   las filas y no haya que repetirlas en cada una. */
+.crono__cuerpo{position:relative}
+/* Retícula con elementos reales: un degradado de fondo se rasterizaba mal
+   al imprimir —pintaba toda la pista de negro— y además obligaba a
+   duplicar el cálculo de columnas. Así hay una sola fuente de verdad y se
+   imprime igual que en pantalla. */
+.crono__reticula{
+  position:absolute;left:var(--ficha);right:0;top:0;bottom:0;pointer-events:none;
+  display:grid;grid-template-columns:repeat(var(--meses), minmax(0, 1fr));
+}
+.crono__reticula span{border-left:1px solid var(--linea)}
+.crono__reticula span:first-child{border-left:none}
+
+.crono__rama{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  background:var(--dorado-tinte);border-radius:var(--radio-sm);
+  padding:7px 12px;margin:14px 0 6px;position:relative;z-index:1;
+}
+.crono__rama-num{
+  font-family:var(--tipo-dato);font-size:10.5px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--dorado);
+}
+.crono__rama-texto{font-size:13px;color:var(--texto)}
+
+.crono__fila{display:grid;grid-template-columns:var(--ficha) 1fr;align-items:center;gap:0;min-height:46px}
+.crono__ficha{display:flex;flex-direction:column;gap:2px;padding:6px 14px 6px 0;position:relative;z-index:1}
+.crono__clave{
+  font-family:var(--tipo-dato);font-size:10px;font-weight:700;letter-spacing:.6px;
+  color:var(--verde-medio);
+}
+.crono__accion{font-size:13px;line-height:1.3;color:var(--texto)}
+.crono__accion em{color:var(--texto-tenue)}
+.crono__responsable{font-size:11.5px;color:var(--texto-suave)}
+.crono__estado{
+  font-family:var(--tipo-dato);font-size:10px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;margin-top:2px;
+}
+.crono__estado--sin{color:var(--texto-tenue)}
+.crono__estado--por-iniciar{color:var(--texto-suave)}
+.crono__estado--en-curso{color:var(--verde-medio)}
+.crono__estado--por-verificar{color:var(--dorado)}
+.crono__estado--error{color:var(--guinda)}
+.crono__estado--realizada{color:#04713A}
+.crono__estado--parcial{color:#A96F00}
+.crono__estado--no-realizada{color:#C11C1C}
+
+.crono__pista{position:relative;height:26px}
+.crono__barra{
+  position:absolute;top:5px;height:16px;border-radius:999px;
+  display:block;box-shadow:0 1px 3px rgba(0,47,42,.14);
+}
+.crono__barra--por-iniciar{background:var(--linea-fuerte)}
+.crono__barra--en-curso{background:var(--verde-medio)}
+.crono__barra--por-verificar{background:var(--dorado)}
+/* Estados verificados: el color dice el RESULTADO, no el calendario, y por
+   eso son deliberadamente más vivos que los tres estados de calendario
+   —verde institucional, dorado y gris—, que son apagados. Es señalética de
+   estatus, no identidad institucional: se busca que el cambio salte a la
+   vista de un vistazo. */
+.crono__barra--realizada{background:#0FA958}
+.crono__barra--parcial{background:#F2A104}
+.crono__barra--no-realizada{background:#D62828}
+.crono__barra--error{background:var(--guinda);opacity:.5}
+
+/* El rombo marca la verificación: la barra es hacer, el rombo comprobar. */
+.crono__hito{
+  position:absolute;right:-6px;top:50%;width:11px;height:11px;
+  transform:translateY(-50%) rotate(45deg);
+  background:var(--verde-oscuro);border:1.5px solid #fff;border-radius:2px;
+}
+/* Verificado: el rombo se vuelve un disco con el símbolo del resultado.
+   La barra dice cuándo; el hito, qué pasó. */
+.crono__hito--verificado{
+  width:17px;height:17px;right:-9px;transform:translateY(-50%);border-radius:50%;
+  display:grid;place-items:center;font-size:9.5px;font-weight:700;font-style:normal;
+  color:#fff;line-height:1;
+}
+.crono__barra--realizada .crono__hito--verificado{background:#04713A}
+.crono__barra--parcial .crono__hito--verificado{background:#A96F00}
+.crono__barra--no-realizada .crono__hito--verificado{background:#8E1414}
+.crono__sin-barra{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  font-size:12px;font-style:italic;color:var(--texto-tenue);
+}
+
+/* Línea de hoy: lo que vuelve el cronograma un instrumento de seguimiento
+   y no sólo un dibujo. */
+.crono__hoy{
+  position:absolute;top:0;bottom:0;width:2px;background:var(--guinda);z-index:2;
+  margin-left:var(--ficha);
+}
+.crono__hoy em{
+  position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  font-family:var(--tipo-dato);font-size:9.5px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;font-style:normal;color:#fff;background:var(--guinda);
+  padding:1px 6px;border-radius:999px;white-space:nowrap;
+}
+
+.crono__leyenda{
+  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+  margin-top:18px;padding-top:12px;border-top:1px solid var(--linea);
+  font-size:12px;color:var(--texto-suave);
+}
+.crono__leyenda span{display:inline-flex;align-items:center;gap:7px}
+.crono__muestra{width:22px;height:9px;border-radius:999px;display:inline-block}
+.crono__muestra--por-iniciar{background:var(--linea-fuerte)}
+.crono__muestra--en-curso{background:var(--verde-medio)}
+.crono__muestra--por-verificar{background:var(--dorado)}
+.crono__muestra--realizada{background:#0FA958}
+.crono__muestra--parcial{background:#F2A104}
+.crono__muestra--no-realizada{background:#D62828}
+.crono__hito--leyenda{position:static;transform:rotate(45deg);width:9px;height:9px;display:inline-block;margin-right:2px}
+
+/* Bajo 700px el diagrama no es utilizable: cae a lista, conservando la
+   información aunque se pierda la figura. */
+@media (max-width:700px){
+  .crono{min-width:0;--ficha:0px}
+  .crono__cabeza,.crono__hoy{display:none}
+  .crono__cuerpo{background-image:none}
+  .crono__fila{grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--linea);padding:4px 0}
+  .crono__ficha{padding-right:0}
+  .crono__pista{height:auto;min-height:20px}
+  .crono__barra{display:none}
+  .crono__sin-barra{position:static;transform:none}
+}
+
+/* ==========================================================================
+   Seguimiento y verificación (fase 6)
+   ========================================================================== */
+
+/* Cierre del plan: cumplimiento arriba, logro abajo. */
+.cierre{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-top:6px}
+.cierre__dato{
+  position:relative;overflow:hidden;padding:15px 18px;border-radius:var(--radio-sm);
+  background:var(--fondo);border:1px solid var(--linea-fuerte);
+}
+.cierre__dato::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--texto-tenue)}
+.cierre__dato--realizada::before{background:#0FA958}
+.cierre__dato--parcial::before{background:#F2A104}
+.cierre__dato--no-realizada::before{background:#D62828}
+.cierre__cifra{display:block;font-family:var(--tipo-titulo);font-size:29px;font-weight:700;color:var(--verde-oscuro);line-height:1.1}
+.cierre__rotulo{
+  display:block;font-family:var(--tipo-dato);font-size:11.5px;font-weight:600;
+  letter-spacing:.7px;text-transform:uppercase;color:var(--texto-suave);margin-top:2px;
+}
+.cierre__logro{margin-top:16px;font-size:14px;color:var(--texto-suave)}
+.cierre__logro strong{font-family:var(--tipo-titulo);font-size:18px;color:var(--verde-oscuro)}
+
+.tabla-seguimiento{min-width:1120px}
+.tabla-seguimiento td{vertical-align:top;text-align:left}
+.tabla-seguimiento textarea{
+  width:100%;min-width:170px;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:7px 9px;font-family:inherit;font-size:13px;line-height:1.35;color:var(--texto);
+  background:#fff;resize:vertical;
+}
+.tabla-seguimiento textarea:focus{outline:none;border-color:var(--verde-medio);box-shadow:0 0 0 3px rgba(30,91,79,.12)}
+.tabla-seguimiento select{width:100%;min-width:150px;max-width:none;margin:0}
+
+.seg__responsable{display:block;font-size:11.5px;color:var(--texto-suave);margin-top:3px;font-weight:400}
+
+/* Lo comprometido: referencia de sólo lectura, con el mismo tratamiento
+   que lo heredado en la matriz. */
+.seg__compromiso{background:var(--fondo);min-width:190px;max-width:250px;font-weight:400}
+.seg__indicador{display:block;font-size:12.5px;color:var(--verde-oscuro);font-weight:500}
+.seg__indicador em{color:var(--texto-tenue);font-weight:400}
+.seg__meta{display:block;font-size:13px;color:var(--texto-suave);margin-top:3px}
+.seg__meta i{color:var(--texto-tenue);font-style:normal}
+.seg__meta strong{color:var(--verde-oscuro)}
+.seg__comprometida{display:block;font-size:11.5px;color:var(--texto-tenue);margin-top:3px}
+.seg__estado{
+  display:inline-block;margin-top:6px;font-family:var(--tipo-dato);font-size:10px;
+  font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+}
+.seg__estado--sin,.seg__estado--por-iniciar{color:var(--texto-tenue)}
+.seg__estado--en-curso{color:var(--verde-medio)}
+.seg__estado--por-verificar{color:var(--dorado)}
+.seg__estado--realizada{color:#04713A}
+.seg__estado--parcial{color:#A96F00}
+.seg__estado--no-realizada{color:#C11C1C}
+.seg__estado--error{color:var(--guinda)}
+
+.seg__cumplimiento{min-width:160px}
+/* La cifra se centra en su columna: alineada a la izquierda rompía la
+   armonía de la tabla. */
+.tabla-seguimiento td.seg__valor{min-width:150px;text-align:center}
+/* La unidad se saca del centrado: si participara, cada renglón desplazaría
+   su campo según el ancho de su unidad ("%" contra "alumnos") y las cajas
+   dejarían de alinearse en la columna. */
+.seg__valor-caja{position:relative;display:inline-block}
+.seg__valor-caja .matriz__unidad{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:0}
+.seg__valor input{
+  width:82px;text-align:center;border:1px solid var(--linea-fuerte);border-radius:7px;
+  padding:6px 4px;font-family:var(--tipo-titulo);font-size:15px;font-weight:700;
+  color:var(--verde-oscuro);background:#fff;
+}
+.seg__logro{
+  display:block;margin-top:6px;font-family:var(--tipo-dato);font-size:10px;
+  font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+}
+.seg__logro[hidden]{display:none}
+.seg__logro--si{color:#04713A}
+.seg__logro--no{color:#C11C1C}
+.seg__observaciones{min-width:210px}
+
+/* ==========================================================================
+   Informe consolidado (documento impreso)
+   Vive oculto y sólo existe al imprimir: el informe no es la pantalla
+   recortada, sino un documento armado aparte a partir de los datos.
+   ========================================================================== */
+
+#informe{display:none}
+
+@media print{
+  body.imprimiendo .app{display:none !important}
+  body.imprimiendo #informe{display:block}
+
+  /* Sólo se fija la orientación, no el tamaño: al pedir `A4` el documento
+     salía descuadrado en las impresoras configuradas en Carta. Así manda el
+     papel que elija quien imprime y nosotros sólo exigimos horizontal —los
+     árboles, la matriz y el cronograma son anchos. */
+  @page{size:landscape;margin:12mm 15mm}
+
+  #informe{font-family:var(--tipo-cuerpo);color:#1C2422;font-size:10.5pt;line-height:1.4}
+  #informe h1,#informe h2,#informe h3{font-family:var(--tipo-titulo)}
+
+  /* --- Membrete y pie repetidos en todas las hojas ---
+     El documento va envuelto en una tabla porque `thead` y `tfoot` son lo
+     único que el navegador repite de forma confiable en cada página. Con
+     `position:fixed` el pie se imprimía una sola vez y, al quedar fuera del
+     área de la primera hoja, arrastraba una página en blanco detrás. */
+  /* `table-layout:fixed` es indispensable: sin él, la sección más ancha del
+     informe —el cronograma— estira la tabla más allá del papel y arrastra a
+     todas las hojas, dejando el contenido descentrado y el logo del membrete
+     fuera del área imprimible. Fijo, la tabla mide siempre la hoja. */
+  .hoja{width:100%;table-layout:fixed;border-collapse:collapse}
+  .hoja>thead{display:table-header-group}
+  .hoja>tfoot{display:table-footer-group}
+  .hoja>thead>tr>td,.hoja>tfoot>tr>td,.hoja>tbody>tr>td{border:none;padding:0}
+
+  /* Fondo y `z-index` altos: cuando el cronograma ocupa varias hojas, su
+     retícula y la línea de hoy son absolutas sobre un contenedor más alto
+     que la página y llegaban a cruzar membrete y pie. */
+  .hoja__membrete{
+    position:relative;z-index:5;background:#fff;
+    display:flex;justify-content:space-between;align-items:center;gap:10mm;
+    padding-bottom:2.5mm;margin-bottom:6mm;border-bottom:.4pt solid #CFCCC3;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .hoja__doc{
+    font-family:var(--tipo-dato);font-size:7.5pt;font-weight:600;letter-spacing:.9px;
+    text-transform:uppercase;color:#8B958F;
+  }
+  .hoja__logo{width:24mm;flex:none}
+  .hoja__logo img{width:100%;height:auto;display:block}
+
+  .informe__pie{
+    position:relative;z-index:5;background:#fff;
+    display:flex;justify-content:space-between;align-items:baseline;gap:10mm;
+    padding-top:2mm;margin-top:6mm;border-top:.4pt solid #CFCCC3;
+    font-family:var(--tipo-dato);font-size:7.5pt;letter-spacing:.4px;
+    text-transform:uppercase;color:#8B958F;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .informe__pie-der{white-space:nowrap;color:#5E6B67}
+
+  /* --- Portada: página propia, con el peso repartido en tres bloques --- */
+  /* Sin `break-after`: la primera sección ya trae `break-before:page`, y
+     dos saltos forzados seguidos pueden dejar una hoja en blanco. La altura
+     va holgada a propósito: membrete y pie consumen alto en cada hoja, y si
+     la portada rozara el límite volvería a desbordar a una segunda página. */
+  .informe__portada{
+    min-height:148mm;
+    display:flex;flex-direction:column;justify-content:space-between;text-align:center;
+  }
+  .portada__marca{padding-top:2mm}
+  .informe__eyebrow{
+    font-family:var(--tipo-dato);font-size:9pt;font-weight:600;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--dorado);
+  }
+  .portada__centro{padding:6mm 0}
+  .portada__antetitulo{
+    font-family:var(--tipo-dato);font-size:8.5pt;font-weight:600;letter-spacing:2.2px;
+    text-transform:uppercase;color:#8B958F;margin-bottom:3mm;
+  }
+  .informe__titulo{font-size:34pt;font-weight:700;color:var(--verde-oscuro);line-height:1.08}
+  .portada__filete{
+    display:block;width:28mm;height:1.6pt;background:var(--dorado);margin:5mm auto;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .informe__proyecto{font-size:14pt;color:var(--verde-medio);font-style:italic;max-width:180mm;margin:0 auto}
+
+  /* Identidad en rejilla: la etiqueta arriba y el valor debajo, para que no
+     queden separados por un vacío como en un formulario tabular. */
+  .portada__identidad{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6mm 10mm;
+    text-align:left;padding-top:6mm;border-top:.6pt solid #CFCCC3;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .portada__dato{display:flex;flex-direction:column;gap:1mm}
+  .portada__rotulo{
+    font-family:var(--tipo-dato);font-size:8pt;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;color:var(--verde-medio);
+  }
+  .portada__valor{font-size:11.5pt;color:#1C2422}
+
+  /* --- Secciones --- */
+  .informe__seccion{break-before:page;break-inside:auto}
+  .informe__seccion-titulo{
+    font-size:19pt;font-weight:600;color:var(--verde-oscuro);
+    padding-bottom:2mm;border-bottom:1.2pt solid var(--dorado);margin-bottom:6mm;
+    break-after:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .informe__subtitulo{font-size:12.5pt;font-weight:600;color:var(--verde-medio);margin:6mm 0 3mm;break-after:avoid}
+  .informe__vacio{color:#8B958F;font-style:italic}
+
+  /* --- Árboles estáticos --- */
+  .informe__arbol{display:flex;flex-direction:column;align-items:center;gap:3mm}
+  .informe__nivel{
+    font-family:var(--tipo-dato);font-size:8.5pt;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;color:#8B958F;
+  }
+  .informe__ramas{display:flex;gap:3mm;width:100%;align-items:flex-end}
+  .informe__ramas--abajo{align-items:flex-start}
+  .informe__rama{flex:1;display:flex;flex-direction:column;gap:2mm;min-width:0}
+  /* En pantalla los subniveles van uno junto a otro, pero en papel cinco
+     ramas por cuatro subniveles serían veinte columnas: cada nodo quedaría
+     tan angosto que las palabras se cortarían. En dos columnas caben con
+     holgura y la lectura del árbol se conserva. */
+  .informe__subs{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm}
+  .informe__subs .informe__nodo{min-width:0}
+  .informe__nodo{
+    border:.5pt solid #CFCCC3;border-radius:1.5mm;padding:2mm 2.5mm;break-inside:avoid;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .informe__nodo span{
+    display:block;font-family:var(--tipo-dato);font-size:7pt;font-weight:700;
+    letter-spacing:.6px;text-transform:uppercase;margin-bottom:1mm;
+  }
+  .informe__nodo p{font-size:9pt;line-height:1.3}
+  .informe__nodo--sub p{font-size:8.5pt}
+  .informe__nodo--efecto{background:#F6EDF0;border-color:#E8D2DA}
+  .informe__nodo--efecto span{color:#611232}
+  .informe__nodo--causa,.informe__nodo--medio{background:#FBF4E4;border-color:#EBDCB6}
+  .informe__nodo--causa span,.informe__nodo--medio span{color:#A57F2C}
+  .informe__nodo--fin{background:#EDF3F1;border-color:#DCE8E5}
+  .informe__nodo--fin span{color:#1E5B4F}
+  .informe__central{
+    background:#002F2A;color:#fff;border-radius:2mm;padding:4mm 8mm;text-align:center;
+    max-width:170mm;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .informe__central span{
+    display:block;font-family:var(--tipo-dato);font-size:8pt;font-weight:700;
+    letter-spacing:1.2px;text-transform:uppercase;color:#E6D194;margin-bottom:1mm;
+  }
+  .informe__central p{font-family:var(--tipo-titulo);font-size:14pt;font-weight:600}
+
+  /* --- Tablas del informe --- */
+  .informe__matriz,.informe__datos,.informe__matricula{
+    width:100%;border-collapse:collapse;font-size:9pt;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  /* El encabezado se repite en cada página que ocupe la tabla: sin esto,
+     la continuación queda sin nombres de columna. */
+  .informe__matriz thead,.informe__matricula thead{display:table-header-group}
+  .informe__matriz tfoot,.informe__matricula tfoot{display:table-footer-group}
+  .informe__matriz th,.informe__matricula th{
+    background:#002F2A;color:#fff;font-family:var(--tipo-dato);font-size:8pt;
+    font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+    padding:2.5mm 2mm;border:.5pt solid #002F2A;text-align:left;vertical-align:bottom;
+  }
+  .informe__matriz td,.informe__matricula td{border:.5pt solid #CFCCC3;padding:2.2mm 2mm;vertical-align:top}
+  .informe__matriz tbody tr,.informe__matricula tbody tr{break-inside:avoid}
+  .informe__matriz tbody tr:nth-of-type(4n+1){background:#FAFAF7}
+  .informe__rama-fila td{
+    background:#FBF4E4;font-size:9pt;border-top:.9pt solid #EBDCB6;border-bottom:.9pt solid #EBDCB6;
+  }
+  .informe__rama-fila em{color:#A57F2C;font-style:normal;font-weight:600}
+  .informe__periodo{white-space:nowrap;font-size:8.5pt}
+  .informe__periodo i{color:#8B958F;font-style:normal;padding:0 .5mm}
+  .informe__evidencia td{background:#F7F9F8;font-size:8.5pt;color:#5E6B67}
+  .informe__evidencia em{color:#1E5B4F;font-style:normal;font-weight:600}
+  .informe__datos{font-size:10.5pt}
+  .informe__datos th{
+    text-align:left;font-family:var(--tipo-dato);font-size:8.5pt;font-weight:700;
+    letter-spacing:.7px;text-transform:uppercase;color:#1E5B4F;background:transparent;border:none;
+    padding:2mm 6mm 2mm 0;width:32%;vertical-align:top;
+  }
+  .informe__datos td{padding:2mm 0;border:none;border-bottom:.4pt solid #E8E6E0}
+  .informe__matricula tfoot td{background:#EDF3F1;font-weight:700}
+
+  /* --- Cronograma impreso --- */
+  .crono{min-width:0;--ficha:66mm;font-size:9pt}
+  .crono__mes{font-size:7.5pt;padding-bottom:1.5mm}
+  .crono__reticula span{border-left:.4pt solid #D9D6CE}
+  .crono__rama{
+    background:#FBF4E4;padding:1.8mm 3mm;margin:3.5mm 0 1.5mm;break-inside:avoid;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .crono__fila{min-height:10mm;break-inside:avoid}
+  .crono__accion{font-size:8.5pt}
+  .crono__responsable,.crono__estado{font-size:7.5pt}
+  .crono__barra,.crono__hito,.crono__hoy,.crono__muestra,.crono__reticula{
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .crono__leyenda{font-size:8pt;margin-top:5mm;padding-top:2.5mm;break-inside:avoid}
+
+  /* --- Cierre del seguimiento --- */
+  .cierre{display:flex;gap:5mm;margin-bottom:4mm}
+  .cierre__dato{
+    border:.5pt solid #CFCCC3;border-radius:1.5mm;padding:2.5mm 3.5mm;flex:1;break-inside:avoid;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .cierre__cifra{font-size:16pt}
+  .cierre__rotulo{font-size:7.5pt}
+  .cierre__logro{font-size:10pt;margin-bottom:3mm}
+
+  /* --- Firmas: nunca se parten entre páginas --- */
+  /* El alto mínimo es para el pie: `tfoot` se repite al fondo de cada hoja,
+     pero en la última se acomoda justo debajo del contenido. Dándole cuerpo
+     a la sección de cierre, el pie aterriza donde corresponde. */
+  .informe__validacion{break-inside:avoid;min-height:145mm}
+  .firmas{
+    display:grid;grid-template-columns:1fr 1fr;gap:20mm;
+    max-width:210mm;margin:26mm auto 0;text-align:center;
+  }
+  .firma{display:flex;flex-direction:column;align-items:center;break-inside:avoid}
+  .firma__linea{
+    display:block;width:100%;border-top:.7pt solid #1C2422;margin-bottom:2.5mm;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .firma__nombre{font-family:var(--tipo-titulo);font-size:12.5pt;font-weight:600;color:var(--verde-oscuro)}
+  .firma__cargo{
+    font-family:var(--tipo-dato);font-size:8.5pt;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--verde-medio);margin-top:1mm;
+  }
+  .firma__adscripcion{font-size:9.5pt;color:#5E6B67;margin-top:.8mm}
+}
+
+/* ==========================================================================
+   Impresión de la aplicación (fuera del informe consolidado)
    ========================================================================== */
 
 @media print{

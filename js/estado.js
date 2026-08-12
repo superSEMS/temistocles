@@ -9,32 +9,45 @@
 window.Temistocles = (function () {
   'use strict';
 
-  var VERSION = '1.2.0-fase3';
+  var VERSION = '1.10.0-fase6c';
   var LLAVE_SESION = 'temistocles:sesion';
-  /* v3: la unidad de captura pasó de ciclo escolar a periodo lectivo
-     —cada ciclo tiene dos—, y la matrícula se indexa por semestre. */
-  var PREFIJO_DATOS = 'temistocles:v3:';
+  /* v7: eficiencia perdió "proyectado"/"notaProyeccion" (valor escrito a
+     mano) y sumó "seguimiento" (ajustes de generaciones en curso,
+     auto-detectadas desde la matrícula). */
+  var PREFIJO_DATOS = 'temistocles:v7:';
 
   /* ---------------------------------------------------------------------
      Catálogo de planteles supervisados
      --------------------------------------------------------------------- */
   var SUBSISTEMAS = ['DGETI', 'DGETAyCM', 'DGB'];
 
-  /* nuevaCreacion: planteles con apenas un año de operación. Todavía no
-     tienen una generación que haya recorrido los seis semestres, así que
-     su eficiencia terminal se registra como valor proyectado temporal. */
+  /* Cada plantel declara a qué supervisión pertenece. Hoy sólo sirve para
+     saber de quién es cada cuenta; la vista comparativa por supervisión
+     sigue fuera de alcance de la v1. */
   var PLANTELES = [
-    { usuario: 'cbtis29',   nombre: 'CBTis 29',           cct: '15DCT0161W',  subsistema: 'DGETI' },
-    { usuario: 'cbtis133',  nombre: 'CBTis 133',          cct: '15DCT0001I',  subsistema: 'DGETI' },
-    { usuario: 'cbtis180',  nombre: 'CBTis 180',          cct: '15DCT0213L',  subsistema: 'DGETI' },
-    { usuario: 'cbtis203',  nombre: 'CBTis 203',          cct: '15DCT0215J',  subsistema: 'DGETI' },
-    { usuario: 'cetis36',   nombre: 'CETis 36',           cct: '15DCT0004F',  subsistema: 'DGETI' },
-    { usuario: 'cetis95',   nombre: 'CETis 95',           cct: '15DCT0010Q',  subsistema: 'DGETI' },
-    { usuario: 'cbtis289',  nombre: 'CBTis 289',          cct: '15DCT0017J',  subsistema: 'DGETI',    nuevaCreacion: true },
-    { usuario: 'cbta128',   nombre: 'CBTA 128',           cct: '15DTA0097N',  subsistema: 'DGETAyCM' },
-    { usuario: 'ceb-ecatepec',        nombre: 'CEB Ecatepec',        cct: '15DBP00007R', subsistema: 'DGB', nuevaCreacion: true },
-    { usuario: 'ceb-tecamac',         nombre: 'CEB Tecámac',         cct: '15DBP00012C', subsistema: 'DGB', nuevaCreacion: true },
-    { usuario: 'ceb-nicolas-romero',  nombre: 'CEB Nicolás Romero',  cct: '15DBP00011D', subsistema: 'DGB', nuevaCreacion: true }
+    { usuario: 'cbtis29',             nombre: 'CBTis 29',              cct: '15DCT0161W',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cbtis203',            nombre: 'CBTis 203',             cct: '15DCT0215J',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cbtis133',            nombre: 'CBTis 133',             cct: '15DCT0001I',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cbtis180',            nombre: 'CBTis 180',             cct: '15DCT0213L',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cetis36',             nombre: 'CETis 36',              cct: '15DCT0004F',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cetis95',             nombre: 'CETis 95',              cct: '15DCT0010Q',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cbtis289',            nombre: 'CBTis 289',             cct: '15DCT0017J',  subsistema: 'DGETI',      supervisor: 'eliseo.anaya' },
+    { usuario: 'cbta128',             nombre: 'CBTA 128',              cct: '15DTA0097N',  subsistema: 'DGETAyCM',   supervisor: 'eliseo.anaya' },
+    { usuario: 'ceb-ecatepec',        nombre: 'CEB Ecatepec',          cct: '15DBP00007R', subsistema: 'DGB',        supervisor: 'eliseo.anaya' },
+    { usuario: 'ceb-tecamac',         nombre: 'CEB Tecámac',           cct: '15DBP00012C', subsistema: 'DGB',        supervisor: 'eliseo.anaya' },
+    { usuario: 'ceb-nicolas-romero',  nombre: 'CEB Nicolás Romero',    cct: '15DBP00011D', subsistema: 'DGB',        supervisor: 'eliseo.anaya' },
+
+    /* Supervisión de Alberto Morales Hernández. */
+    { usuario: 'cetis23',             nombre: 'CETis 23',              cct: '15DCT0002H',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cetis141',            nombre: 'CETis 141',             cct: '15DCT0217H',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cetis97',             nombre: 'CETis 97',              cct: '15DCT0012O',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cetis94',             nombre: 'CETis 94',              cct: '15DCT0009A',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cetis165',            nombre: 'CETis 165',             cct: '15DCT0165S',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cetis118',            nombre: 'CETis 118',             cct: '15DCT0013N',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cbtis295',            nombre: 'CBTis 295',             cct: '15DCT0374A',  subsistema: 'DGETI',      supervisor: 'alberto.morales' },
+    { usuario: 'cbta180',             nombre: 'CBTA 180',              cct: '15DTA0180B',  subsistema: 'DGETAyCM',   supervisor: 'alberto.morales' },
+    { usuario: 'cbta300',             nombre: 'CBTA 300',              cct: '15DTA0300I',  subsistema: 'DGETAyCM',   supervisor: 'alberto.morales' },
+    { usuario: 'bted-texcoco',        nombre: 'BTED Texcoco',          cct: '15DTE0002R',  subsistema: 'DGB',        supervisor: 'alberto.morales' }
   ];
 
   /* Subsistemas que imparten carreras técnicas como parte del currículum
@@ -62,12 +75,17 @@ window.Temistocles = (function () {
      de supervisor aterriza igual que la de un plantel; la vista
      comparativa de los once planteles queda fuera de alcance de la v1. */
   var SUPERVISORES = [
-    { usuario: 'eliseo.anaya', nombre: 'Eliseo Anaya Dorantes', cargo: 'Supervisor SEMS en el Estado de México', cargoCorto: 'Supervisor SEMS', subsistema: 'Supervisión SEMS', cct: '' }
+    { usuario: 'eliseo.anaya',    nombre: 'Eliseo Anaya Dorantes',    cargo: 'Supervisor SEMS en el Estado de México', cargoCorto: 'Supervisor SEMS', subsistema: 'Supervisión SEMS', cct: '' },
+    { usuario: 'alberto.morales', nombre: 'Alberto Morales Hernández', cargo: 'Supervisor SEMS en el Estado de México', cargoCorto: 'Supervisor SEMS', subsistema: 'Supervisión SEMS', cct: '' }
   ];
 
   /* Ciclos escolares soportados. La estructura admite ciclos futuros:
      basta agregarlos aquí y el resto del sistema los reconoce. */
-  var CICLOS = ['2025-2026', '2026-2027'];
+  /* Hasta 2030-2031: el seguimiento de generaciones en curso necesita ver
+     seis semestres —tres ciclos— más allá del ingreso de cada una, y la
+     generación "2028-2031" (la última del nombramiento actual del
+     supervisor) concluye ahí. */
+  var CICLOS = ['2025-2026', '2026-2027', '2027-2028', '2028-2029', '2029-2030', '2030-2031'];
 
   /* Cada ciclo escolar se compone de dos periodos lectivos:
        (1) semestre non → 1.º, 3.º y 5.º
@@ -92,8 +110,12 @@ window.Temistocles = (function () {
 
   var TURNOS = ['Matutino', 'Vespertino'];
 
-  /* Catálogo cerrado de infraestructura escolar (módulo de fase 2). */
+  /* Catálogo cerrado de infraestructura escolar (módulo de fase 2).
+     "Edificios" va primero a propósito: es el continente de todo lo demás.
+     Se excluyen las oficinas para centrar el inventario en los espacios
+     que usan los estudiantes prioritariamente. */
   var INFRAESTRUCTURA = [
+    'Edificios',
     'Aulas',
     'Laboratorios de cómputo',
     'Laboratorios de ciencias naturales',
@@ -103,12 +125,32 @@ window.Temistocles = (function () {
     'Sanitarios para personal',
     'Espacios deportivos',
     'Espacios para venta de alimentos',
-    'Oficinas',
     'Auditorios',
     'Bibliotecas'
   ];
 
   var CONDICIONES = ['Óptima', 'Aceptable', 'Requiere mantenimiento', 'Fuera de servicio'];
+  var CONDICIONES_EQUIPAMIENTO = ['Óptima', 'Aceptable', 'Requiere mejora', 'Fuera de servicio'];
+
+  /* Cada espacio se evalúa en dos dimensiones independientes: el estado
+     físico de la construcción y el estado de su equipamiento (mobiliario,
+     aparatos), porque un espacio puede estar bien conservado y mal
+     equipado, o viceversa. Cada una tiene su propia escala: "requiere
+     mantenimiento" describe una construcción; "requiere mejora" describe
+     mejor un mobiliario o aparato. */
+  var DIMENSIONES_INFRAESTRUCTURA = [
+    { llave: 'estadoFisico', rotulo: 'Estado físico', opciones: CONDICIONES },
+    { llave: 'equipamiento', rotulo: 'Equipamiento', opciones: CONDICIONES_EQUIPAMIENTO }
+  ];
+
+  /* Equipo de cómputo con acceso a internet (módulo de fase 2). */
+  var CATEGORIAS_EQUIPO = [
+    { llave: 'estudiantes', rotulo: 'Equipos para estudiantes' },
+    { llave: 'docentes',    rotulo: 'Equipos para docentes' }
+  ];
+
+  var FUNCIONALIDAD_EQUIPO = ['Sin fallas', 'Fallas menores', 'Fallas frecuentes', 'Fuera de servicio'];
+  var CONECTIVIDAD_EQUIPO = ['Óptima', 'Aceptable', 'Requiere mantenimiento', 'Sin conexión'];
 
   /* Credenciales de demostración (fases 1–6). En la fase 7 la
      autenticación se resuelve contra Google Sheets y esta lista
@@ -136,21 +178,60 @@ window.Temistocles = (function () {
         director: '',
         supervisor: ''
       },
-      /* --- Información con historial por ciclo escolar ---
-         Toda sección que evolucione año con año se indexa primero por
-         ciclo. Así, en ciclos posteriores el plantel sólo captura el
-         nuevo ciclo y conserva los anteriores como referencia. */
-      matricula: {},          /* periodo → turno → { semestre: alumnos }     */
-      personal: {},           /* periodo → turno → { docentes, adm., dir. }  */
-      infraestructura: {},    /* periodo → tipo → { cantidad, condicion }    */
-      indicadores: {},        /* periodo → { turnos, aprobacion }            */
+      /* --- Información con historial por periodo lectivo ---
+         Toda sección que evolucione periodo a periodo se indexa primero
+         por él. Así, en periodos posteriores el plantel sólo captura el
+         nuevo periodo y conserva los anteriores como referencia. Al
+         capturar un periodo (2), porPeriodo() lo hereda del (1) del mismo
+         ciclo la primera vez que se toca (ver heredarSiAplica). */
+      matricula: {},          /* periodo → turno → { semestre: alumnos }        */
+      /* No toda la matrícula de un turno cursa la misma carrera técnica:
+         este desglose es el denominador correcto de la aprobación por
+         carrera, en vez de la matrícula total del turno. No aplica en
+         1.º semestre (las carreras inician en 2.º). */
+      matriculaCarreras: {},  /* periodo → turno → carrera → { semestre: alumnos } */
+      personal: {},           /* periodo → turno → { docentes, administrativos } */
+      infraestructura: {},    /* periodo → tipo → { cantidad, estadoFisico, equipamiento } */
+      equipoComputo: {},      /* periodo → categoría → { cantidad, funcionalidad, conectividad } */
+      indicadores: {},        /* periodo → { turnos, aprobacion }               */
       /* La eficiencia terminal sigue a una generación por seis semestres,
-         así que no pertenece a un periodo: se guarda aparte. */
-      eficiencia: { generaciones: [], proyectado: null, notaProyeccion: '' },
-      indicadores: {},        /* ciclo → turno → datos crudos                */
-      arbolProblemas: null,   /* { central, causas[], efectos[] }            */
-      arbolObjetivos: null,   /* { central, medios[], fines[] }              */
-      estrategias: null,      /* { proyecto, filas[] }                       */
+         así que no pertenece a un periodo: se guarda aparte.
+           generaciones: concluidas, capturadas a mano —historial oficial,
+             incluida la anterior al uso de esta herramienta—.
+           seguimiento: ajustes opcionales de las generaciones EN CURSO,
+             llave = periodo de ingreso a 1.º. Todo lo demás de una
+             generación en curso se deriva de la matrícula ya capturada;
+             no se declara ni se guarda por separado. */
+      eficiencia: { generaciones: [], seguimiento: {} },
+      /* El árbol no se indexa por periodo: es un ejercicio de diagnóstico
+         que el plantel trabaja y refina en el tiempo, no una cifra que se
+         reporte cada semestre. Su simetría —tantos efectos como causas, y
+         tantos sub-efectos en el Efecto N como sub-causas tenga la Causa
+         N— la garantiza el módulo por construcción, y de ella dependen el
+         árbol de objetivos y la matriz de estrategias.
+           causas[i]  = { texto, subs: [texto] }
+           efectos[i] = { texto, subs: [texto] }   (misma longitud) */
+      arbolProblemas: { central: '', causas: [], efectos: [] },
+      /* Espejo en positivo del árbol de problemas, con su misma estructura
+         de ramas: causas → medios, efectos → fines. No se genera solo: el
+         plantel lo pide explícitamente, para no sobrescribir redacciones
+         ya trabajadas.
+           medios[i] = { texto, subs: [texto] }
+           fines[i]  = { texto, subs: [texto] }   (misma longitud) */
+      arbolObjetivos: { central: '', medios: [], fines: [] },
+      /* Matriz de estrategias. `filas` se indexa por la CLAVE de la rama
+         —"2.1" para el sub-medio 1 de la rama 2, "2" para una rama sin
+         sub-niveles—, no por posición: así, cuando el árbol de objetivos
+         cambia, lo heredado se actualiza solo y lo capturado sobrevive.
+         Ésa es la diferencia con la fase 5, donde regenerar sí sustituye
+         los textos: aquí las columnas de captura son trabajo propio que
+         no se puede reconstruir.
+           filas[clave] = { lineaAccion, indicador, indicadorLibre, unidad,
+                            lineaBase, lineaBasePeriodo, meta, responsable,
+                            evidencia, fechaInicio, fechaVerificacion,
+                            cumplimiento, valorAlcanzado,
+                            fechaVerificacionReal, observaciones } */
+      estrategias: { proyecto: '', filas: {} },
       actualizado: null
     };
   }
@@ -210,17 +291,46 @@ window.Temistocles = (function () {
 
   function llaveDatos(usuario) { return PREFIJO_DATOS + usuario; }
 
-  /* --- Sesión --- */
-  function iniciarSesion(usuario, contrasena) {
-    var identidad = buscarIdentidad(usuario);
-    if (!identidad) return { ok: false, error: 'El usuario no corresponde a ningún plantel ni cuenta de supervisión.' };
-    if (String(contrasena) !== PASS_DEMO) return { ok: false, error: 'Contraseña incorrecta.' };
+  /* --- Sesión ---
+     Entrar es asíncrono porque puede implicar una consulta a Google. La
+     respuesta llega por `listo(resultado)` en lugar de por retorno, y ésa
+     es la única diferencia visible para quien la llama.
 
-    sesion = { usuario: identidad.usuario, plantel: identidad, desde: new Date().toISOString() };
+     Sin conexión configurada (`config.js` con `api` vacía) todo se resuelve
+     igual que en las fases 1–6, contra el catálogo y la contraseña de
+     demostración: así la herramienta se puede seguir mostrando y enseñando
+     sin servidor. */
+  function iniciarSesion(usuario, contrasena, listo) {
+    listo = listo || function () {};
+    var identidad = buscarIdentidad(usuario);
+    if (!identidad) {
+      listo({ ok: false, error: 'El usuario no corresponde a ningún plantel ni cuenta de supervisión.' });
+      return;
+    }
+
+    if (!nubeActiva()) {
+      if (String(contrasena) !== PASS_DEMO) { listo({ ok: false, error: 'Contraseña incorrecta.' }); return; }
+      abrirSesion(identidad, '');
+      cargarDatos();
+      listo({ ok: true, plantel: identidad, local: true });
+      return;
+    }
+
+    window.TemisNube.entrar(identidad.usuario, contrasena, function (r) {
+      if (!r.ok) { listo({ ok: false, error: r.error || 'No se pudo entrar.', red: !!r.red }); return; }
+      abrirSesion(identidad, r.token);
+      /* Se muestra de inmediato la copia local para que nadie espere a la
+         red, y enseguida se pide la versión de Google. */
+      cargarDatos();
+      listo({ ok: true, plantel: identidad });
+      sincronizarDesdeNube();
+    });
+  }
+
+  function abrirSesion(identidad, token) {
+    sesion = { usuario: identidad.usuario, plantel: identidad, token: token || '', desde: new Date().toISOString() };
     periodoActivo = PERIODO_PREDETERMINADO;
     guardarSesion();
-    cargarDatos();
-    return { ok: true, plantel: identidad };
   }
 
   function restaurarSesion() {
@@ -228,15 +338,24 @@ window.Temistocles = (function () {
     if (!guardada || !guardada.usuario) return false;
     var identidad = buscarIdentidad(guardada.usuario);
     if (!identidad) { localStorage.removeItem(LLAVE_SESION); return false; }
-    sesion = { usuario: identidad.usuario, plantel: identidad, desde: guardada.desde };
+    /* Sin token no hay sesión válida contra Google: se obliga a entrar de
+       nuevo en vez de dejar a alguien capturando sobre una copia que nunca
+       se va a poder enviar. */
+    if (nubeActiva() && !guardada.token) { localStorage.removeItem(LLAVE_SESION); return false; }
+
+    sesion = { usuario: identidad.usuario, plantel: identidad, token: guardada.token || '', desde: guardada.desde };
     if (IDS_PERIODOS.indexOf(guardada.periodo) !== -1) periodoActivo = guardada.periodo;
     cargarDatos();
+    if (nubeActiva()) sincronizarDesdeNube();
     return true;
   }
 
   function guardarSesion() {
     if (!sesion) return;
-    escribirJSON(LLAVE_SESION, { usuario: sesion.usuario, desde: sesion.desde, periodo: periodoActivo });
+    escribirJSON(LLAVE_SESION, {
+      usuario: sesion.usuario, desde: sesion.desde,
+      periodo: periodoActivo, token: sesion.token || ''
+    });
   }
 
   /* --- Periodo lectivo de trabajo --- */
@@ -281,15 +400,95 @@ window.Temistocles = (function () {
     return CICLOS[pos - 1] + ' (' + info.parte + ')';
   }
 
+  /* Periodo (1) del mismo ciclo: la matrícula de inicio. El abandono
+     escolar se calcula contra esta referencia estable, nunca contra la
+     matrícula del periodo que se esté viendo — dividir entre una
+     matrícula que ya perdió a quienes se busca contar infla el resultado. */
+  function periodoInicioCiclo(id) {
+    var info = infoPeriodo(id);
+    return info ? info.ciclo + ' (1)' : (id || periodoActivo);
+  }
+
+  /* Secciones cuya captura conviene heredar del periodo (1) al (2) del
+     mismo ciclo: son inventarios/plantillas que cambian poco de un
+     semestre al otro (matrícula, matrícula por carrera, personal,
+     infraestructura, equipo de cómputo), a diferencia de los indicadores,
+     que son el resultado del semestre y no deben arrastrarse. */
+  var SECCIONES_CON_HERENCIA = ['matricula', 'matriculaCarreras', 'personal', 'infraestructura', 'equipoComputo'];
+
+  /* "matricula" y "matriculaCarreras" tienen los semestres como último
+     nivel —{ semestre: valor }— y por tanto deben desplazarse un semestre
+     al heredar, no copiarse tal cual: los semestres de un periodo (2)
+     —2.º, 4.º, 6.º— no son los de su hermano (1) —1.º, 3.º, 5.º—, así que
+     copiar la cifra la dejaría invisible, en una columna que ya no existe.
+     Desplazarla sí tiene sentido: quienes estaban en 1.º son, en
+     principio, quienes ahora cursan 2.º, y esa cifra es el punto de
+     partida a ajustar según quién se promovió.
+
+     Desplaza un semestre las llaves de un objeto { semestre: valor }. */
+  function desplazarSemestres(porSemestre) {
+    var destino = {};
+    for (var semNon in porSemestre) {
+      if (!Object.prototype.hasOwnProperty.call(porSemestre, semNon)) continue;
+      destino[Number(semNon) + 1] = porSemestre[semNon];
+    }
+    return destino;
+  }
+
+  /* Recorre un objeto anidado hasta el penúltimo nivel y desplaza el
+     último (los semestres), sin importar cuántos niveles de agrupación
+     tenga por encima (turno; o turno → carrera). */
+  function desplazarSemestresAnidado(nodo, profundidad) {
+    if (profundidad === 0) return desplazarSemestres(nodo);
+    var destino = {};
+    for (var llave in nodo) {
+      if (!Object.prototype.hasOwnProperty.call(nodo, llave)) continue;
+      destino[llave] = desplazarSemestresAnidado(nodo[llave], profundidad - 1);
+    }
+    return destino;
+  }
+
+  /* Punto de partida de un periodo (2) recién tocado: una copia de su
+     hermano (1) del mismo ciclo, si éste ya tiene información. Sólo se
+     ejecuta la primera vez que se crea el sub-objeto de ese periodo — a
+     partir de ahí cada periodo se edita de forma independiente. */
+  function heredarSiAplica(seccion, periodoId) {
+    if (SECCIONES_CON_HERENCIA.indexOf(seccion) === -1) return {};
+    var info = infoPeriodo(periodoId);
+    if (!info || info.parte !== 2) return {};
+    var hermano = info.ciclo + ' (1)';
+    var origen = datos[seccion] && datos[seccion][hermano];
+    if (!origen || !Object.keys(origen).length) return {};
+
+    if (seccion === 'matricula') return desplazarSemestresAnidado(origen, 1);      /* turno → semestre        */
+    if (seccion === 'matriculaCarreras') return desplazarSemestresAnidado(origen, 2); /* turno → carrera → semestre */
+
+    return JSON.parse(JSON.stringify(origen));
+  }
+
   /* Devuelve el sub-objeto de una sección para un periodo dado, creándolo
-     si hace falta. Es la única vía por la que los módulos deben leer y
-     escribir información con historial. */
+     —y heredándolo si aplica— si hace falta. Es la única vía por la que
+     los módulos deben leer y escribir información con historial. */
   function porPeriodo(seccion, periodoPedido) {
     if (!datos) return null;
     var c = periodoPedido || periodoActivo;
     if (!datos[seccion] || typeof datos[seccion] !== 'object') datos[seccion] = {};
-    if (!datos[seccion][c] || typeof datos[seccion][c] !== 'object') datos[seccion][c] = {};
+    if (!datos[seccion][c] || typeof datos[seccion][c] !== 'object') datos[seccion][c] = heredarSiAplica(seccion, c);
     return datos[seccion][c];
+  }
+
+  /* Para mostrar un aviso de contexto en el módulo: si el periodo activo
+     es un (2) y su hermano (1) tiene información capturada, quien mira la
+     pantalla debe saber que lo que ve partió de ahí. */
+  function periodoHeredable(periodoId) {
+    var info = infoPeriodo(periodoId);
+    if (!info || info.parte !== 2) return null;
+    var hermano = info.ciclo + ' (1)';
+    var hayOrigen = SECCIONES_CON_HERENCIA.some(function (seccion) {
+      var origen = datos && datos[seccion] && datos[seccion][hermano];
+      return origen && Object.keys(origen).length > 0;
+    });
+    return hayOrigen ? hermano : null;
   }
 
   /* Periodos que ya tienen información capturada en una sección. Sirve
@@ -315,6 +514,10 @@ window.Temistocles = (function () {
   }
 
   function cerrarSesion() {
+    /* Si queda algo sin enviar se intenta ahora: cerrar sesión no debe ser
+       la forma de perder la última captura. La copia local se conserva. */
+    clearTimeout(relojEnvio);
+    if (nubeActiva() && sesion && datos && hayPendiente()) enviarAhora();
     localStorage.removeItem(LLAVE_SESION);
     sesion = null;
     datos = null;
@@ -328,13 +531,18 @@ window.Temistocles = (function () {
       ? fusionar(estadoInicial(sesion.plantel), guardado)
       : estadoInicial(sesion.plantel);
 
-    /* La identidad institucional manda siempre desde el catálogo: si ahí
-       cambia el subsistema o la CCT, ninguna copia guardada la contradice. */
+    forzarIdentidad();
+    return datos;
+  }
+
+  /* La identidad institucional manda siempre desde el catálogo: si ahí
+     cambia el subsistema o la CCT, ninguna copia guardada —ni local ni
+     traída de Google— la contradice. */
+  function forzarIdentidad() {
+    if (!sesion || !datos) return;
     datos.plantel.nombre = sesion.plantel.nombre;
     datos.plantel.cct = sesion.plantel.cct;
     datos.plantel.subsistema = sesion.plantel.subsistema;
-
-    return datos;
   }
 
   /* Fusión superficial que conserva llaves nuevas al evolucionar el esquema. */
@@ -353,12 +561,139 @@ window.Temistocles = (function () {
     return salida;
   }
 
+  /* ---------------------------------------------------------------------
+     Sincronización con Google (fase 7)
+
+     El navegador es la copia de trabajo y Google es el respaldo. Se
+     escribe SIEMPRE primero en el navegador —capturar nunca depende de la
+     red— y después se envía. Si el envío falla, el trabajo no se pierde:
+     queda marcado como pendiente y se reintenta al volver la conexión, al
+     siguiente cambio o al volver a entrar.
+
+     Consecuencia deliberada de esa marca: mientras haya algo pendiente NO
+     se trae la copia de Google, porque sobrescribiría trabajo más reciente
+     que aún no se ha podido enviar.
+     --------------------------------------------------------------------- */
+  /* Un envío real a Apps Script tarda 4–5 s. Con una espera menor se
+     encimarían envíos sin necesidad; con 3 s la captura sigue sintiéndose
+     inmediata y se manda la mitad de veces. */
+  var ESPERA_ENVIO_MS = 3000;
+  var relojEnvio = null;
+  var enviando = false;
+  /* Hubo cambios mientras un envío estaba en vuelo. Sin esto se quedaban sin
+     mandar hasta el cambio siguiente —y con envíos de varios segundos y
+     alguien escribiendo, eso pasa todo el tiempo. */
+  var sucio = false;
+
+  function nubeActiva() { return !!(window.TemisNube && window.TemisNube.activa()); }
+  function llavePendiente(usuario) { return PREFIJO_DATOS + usuario + ':pendiente'; }
+  function hayPendiente() { return !!(sesion && localStorage.getItem(llavePendiente(sesion.usuario))); }
+
+  function marcarPendiente(usuario, si) {
+    if (!usuario) return;
+    try {
+      if (si) localStorage.setItem(llavePendiente(usuario), '1');
+      else localStorage.removeItem(llavePendiente(usuario));
+    } catch (e) { /* almacenamiento lleno: el aviso de sincronía ya lo dirá */ }
+  }
+
+  function avisarSincronia(estado, mensaje) {
+    notificar('sincronia', { estado: estado, mensaje: mensaje });
+  }
+
+  function programarEnvio() {
+    if (!nubeActiva() || !sesion) return;
+    marcarPendiente(sesion.usuario, true);
+    sucio = true;
+    avisarSincronia('pendiente', 'Cambios sin enviar');
+    clearTimeout(relojEnvio);
+    relojEnvio = setTimeout(enviarAhora, ESPERA_ENVIO_MS);
+  }
+
+  /* Se toma copia de la sesión y de los datos al arrancar el envío: puede
+     terminar después de cerrar sesión, y entonces `sesion` ya es nula. Sin
+     esto, la marca de pendiente nunca se limpiaría al salir. */
+  function enviarAhora() {
+    if (!nubeActiva() || !sesion || !datos || enviando) return;
+    var s = sesion, d = datos;
+    enviando = true;
+    /* Lo que se manda a partir de aquí ya es el estado actual: cualquier
+       cambio posterior vuelve a marcarlo. */
+    sucio = false;
+    avisarSincronia('enviando', 'Enviando a Google…');
+
+    window.TemisNube.enviar(s, d, function (r) {
+      enviando = false;
+      if (r.ok) {
+        /* Llegaron cambios mientras esto viajaba: van en un segundo envío,
+           y la marca de pendiente sigue puesta hasta que ése confirme. */
+        if (sucio && sesion && sesion.usuario === s.usuario) { enviarAhora(); return; }
+        marcarPendiente(s.usuario, false);
+        avisarSincronia('listo', 'Guardado en Google');
+        return;
+      }
+      if (r.autenticacion) {
+        avisarSincronia('sesion', 'La sesión caducó: vuelve a entrar');
+        return;
+      }
+      /* Red caída: el trabajo sigue completo en este navegador. */
+      avisarSincronia('sinred', 'Sin conexión — guardado en este equipo');
+    });
+  }
+
+  /* Trae la copia de Google al entrar. Si hay trabajo local sin enviar,
+     manda ése en lugar de traer: lo de aquí es más nuevo. */
+  function sincronizarDesdeNube() {
+    if (!nubeActiva() || !sesion) return;
+    if (hayPendiente()) { enviarAhora(); return; }
+
+    avisarSincronia('enviando', 'Consultando a Google…');
+    window.TemisNube.traer(sesion, function (r) {
+      if (!r.ok) {
+        if (r.autenticacion) { avisarSincronia('sesion', 'La sesión caducó: vuelve a entrar'); return; }
+        avisarSincronia('sinred', 'Sin conexión — trabajando con la copia de este equipo');
+        return;
+      }
+      if (r.datos && typeof r.datos === 'object') {
+        datos = fusionar(estadoInicial(sesion.plantel), r.datos);
+        datos.version = VERSION;
+        forzarIdentidad();
+        escribirJSON(llaveDatos(sesion.usuario), datos);
+      }
+      avisarSincronia('listo', 'Guardado en Google');
+      notificar('datos', { origen: 'nube' });
+    });
+  }
+
+  /* Reintento al recuperar la conexión: es el caso más común en plantel. */
+  window.addEventListener('online', function () {
+    if (nubeActiva() && sesion && hayPendiente()) enviarAhora();
+  });
+
   function guardar() {
     if (!sesion || !datos) return false;
     datos.actualizado = new Date().toISOString();
     var ok = escribirJSON(llaveDatos(sesion.usuario), datos);
     notificar('guardado', { ok: ok });
+    programarEnvio();
     return ok;
+  }
+
+  /* Sustituye por completo la información del plantel en sesión. Lo usa
+     la restauración desde un archivo de respaldo (fase 6). Pasa por
+     `fusionar` contra el estado inicial para que un respaldo de una
+     versión anterior recupere las llaves que aún no existían cuando se
+     exportó, en vez de dejar el módulo sin ellas. La identidad del
+     plantel se conserva de la sesión: quien restaura sigue siendo quien
+     inició sesión, aunque el archivo diga otra cosa. */
+  function reemplazarDatos(nuevos) {
+    if (!sesion || !nuevos || typeof nuevos !== 'object') return false;
+    datos = fusionar(estadoInicial(sesion.plantel), nuevos);
+    datos.version = VERSION;
+    datos.plantel.nombre = sesion.plantel.nombre;
+    datos.plantel.cct = sesion.plantel.cct;
+    datos.plantel.subsistema = sesion.plantel.subsistema;
+    return guardar();
   }
 
   /* --- Suscripción a cambios (para módulos que dependen entre sí) --- */
@@ -418,6 +753,11 @@ window.Temistocles = (function () {
     TURNOS: TURNOS,
     INFRAESTRUCTURA: INFRAESTRUCTURA,
     CONDICIONES: CONDICIONES,
+    CONDICIONES_EQUIPAMIENTO: CONDICIONES_EQUIPAMIENTO,
+    DIMENSIONES_INFRAESTRUCTURA: DIMENSIONES_INFRAESTRUCTURA,
+    CATEGORIAS_EQUIPO: CATEGORIAS_EQUIPO,
+    FUNCIONALIDAD_EQUIPO: FUNCIONALIDAD_EQUIPO,
+    CONECTIVIDAD_EQUIPO: CONECTIVIDAD_EQUIPO,
     PASS_DEMO: PASS_DEMO,
 
     buscarPlantel: buscarPlantel,
@@ -427,7 +767,11 @@ window.Temistocles = (function () {
     cerrarSesion: cerrarSesion,
     sesion: function () { return sesion; },
     datos: function () { return datos; },
+    reemplazarDatos: reemplazarDatos,
     guardar: guardar,
+    nubeActiva: nubeActiva,
+    hayPendiente: hayPendiente,
+    sincronizar: sincronizarDesdeNube,
     suscribir: suscribir,
 
     periodo: periodo,
@@ -436,8 +780,10 @@ window.Temistocles = (function () {
     semestresDe: semestresDe,
     periodoSiguiente: periodoSiguiente,
     periodoComparableAnterior: periodoComparableAnterior,
+    periodoInicioCiclo: periodoInicioCiclo,
     porPeriodo: porPeriodo,
     periodosCapturados: periodosCapturados,
+    periodoHeredable: periodoHeredable,
 
     tieneCarrerasTecnicas: tieneCarrerasTecnicas,
     carrerasActivas: carrerasActivas,

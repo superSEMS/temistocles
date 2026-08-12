@@ -113,6 +113,38 @@
   }
 
   /* ---------------------------------------------------------------------
+     Menú replegable
+     Dar toda la pantalla al contenido importa sobre todo en los árboles y
+     en la matriz de estrategias, que son anchos. La preferencia se
+     recuerda entre visitas: quien trabaja replegado suele querer seguir
+     así. Nunca se repliega del todo —queda la franja con el botón—, para
+     que el menú no resulte irrecuperable.
+     --------------------------------------------------------------------- */
+  var LLAVE_MENU = 'temistocles:menu-plegado';
+
+  function aplicarPliegue(plegado) {
+    var app = document.getElementById('pantalla-app');
+    var btn = document.getElementById('btn-plegar');
+    app.classList.toggle('app--plegado', plegado);
+    btn.setAttribute('aria-expanded', plegado ? 'false' : 'true');
+    btn.title = plegado ? 'Desplegar el menú' : 'Replegar el menú';
+    btn.querySelector('.sr-solo').textContent = btn.title;
+  }
+
+  function prepararPliegue() {
+    var btn = document.getElementById('btn-plegar');
+    var plegado = false;
+    try { plegado = localStorage.getItem(LLAVE_MENU) === '1'; } catch (e) { plegado = false; }
+    aplicarPliegue(plegado);
+
+    btn.addEventListener('click', function () {
+      var ahora = !document.getElementById('pantalla-app').classList.contains('app--plegado');
+      aplicarPliegue(ahora);
+      try { localStorage.setItem(LLAVE_MENU, ahora ? '1' : '0'); } catch (e) { /* sin persistir */ }
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      Sesión
      --------------------------------------------------------------------- */
   function pintarPlantel() {
@@ -170,8 +202,46 @@
   /* ---------------------------------------------------------------------
      Arranque
      --------------------------------------------------------------------- */
+  /* ---------------------------------------------------------------------
+     Estado de la sincronización con Google
+     Vive en la barra lateral, bajo el plantel: es información de la sesión
+     entera, no de un módulo. El indicador de «Cambios guardados» de cada
+     módulo sigue hablando del navegador; éste habla del respaldo.
+     --------------------------------------------------------------------- */
+  var ROTULOS_SINCRONIA = {
+    pendiente: { clase: 'sinc--pendiente', icono: '•' },
+    enviando:  { clase: 'sinc--enviando',  icono: '↻' },
+    listo:     { clase: 'sinc--listo',     icono: '✓' },
+    sinred:    { clase: 'sinc--sinred',    icono: '!' },
+    sesion:    { clase: 'sinc--sesion',    icono: '!' }
+  };
+
+  function pintarSincronia(estado, mensaje) {
+    var caja = document.getElementById('barra-sincronia');
+    if (!caja) return;
+    var r = ROTULOS_SINCRONIA[estado] || ROTULOS_SINCRONIA.listo;
+    caja.hidden = false;
+    caja.className = 'barra__sinc ' + r.clase;
+    caja.innerHTML = '<span class="barra__sinc-icono" aria-hidden="true">' + r.icono + '</span>' +
+                     '<span>' + T.esc(mensaje) + '</span>';
+  }
+
+  function prepararSincronia() {
+    var caja = document.getElementById('barra-sincronia');
+    if (!T.nubeActiva()) { if (caja) caja.hidden = true; return; }
+
+    T.suscribir(function (evento, carga) {
+      if (evento === 'sincronia') { pintarSincronia(carga.estado, carga.mensaje); return; }
+      /* Al traer la copia de Google hay que repintar: el módulo abierto
+         puede estar mostrando datos que acaban de cambiar debajo. */
+      if (evento === 'datos' && moduloActivo) abrir(moduloActivo);
+    });
+  }
+
   function arrancar() {
     construirNav();
+    prepararPliegue();
+    prepararSincronia();
     window.TemisLogo.montar(document);
     window.TemisLogin.iniciar(entrar);
     document.getElementById('btn-salir').addEventListener('click', salir);

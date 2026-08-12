@@ -1,2 +1,6 @@
 .DS_Store
 Thumbs.db
+
+# Contraseñas en claro: nunca al repositorio (el sitio es público)
+CREDENCIALES - NO SUBIR.md
+CUENTAS - pegar en Apps Script.txt

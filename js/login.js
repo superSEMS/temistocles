@@ -1,9 +1,9 @@
 /* ==========================================================================
    TEMÍSTOCLES · login.js
-   Pantalla de acceso. En las fases 1–6 valida contra las credenciales de
-   demostración del catálogo de planteles (js/estado.js). En la fase 7 se
-   sustituye la llamada a Temistocles.iniciarSesion por la autenticación
-   contra Google Sheets, sin cambios en esta interfaz.
+   Pantalla de acceso. La validación real vive en Temistocles.iniciarSesion:
+   contra Google Sheets si hay conexión configurada en assets/config.js, y
+   contra el catálogo de demostración si no la hay. Aquí sólo se recogen las
+   credenciales y se muestra el resultado.
    ========================================================================== */
 
 (function () {
@@ -44,21 +44,39 @@
         return;
       }
 
-      var res = T.iniciarSesion(usuario, pass);
-      if (!res.ok) {
-        mostrarError(error, res.error);
-        campoPass.value = '';
-        campoPass.focus();
-        return;
-      }
+      /* Entrar puede implicar una consulta a Google: el botón se bloquea
+         para que nadie mande dos veces la misma solicitud creyendo que no
+         pasó nada. */
+      var btn = document.getElementById('btn-entrar');
+      var rotulo = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Entrando…';
 
-      ocultarError(error);
-      campoPass.value = '';
-      if (alEntrar) alEntrar(res.plantel);
+      T.iniciarSesion(usuario, pass, function (res) {
+        btn.disabled = false;
+        btn.textContent = rotulo;
+
+        if (!res.ok) {
+          mostrarError(error, res.error);
+          campoPass.value = '';
+          campoPass.focus();
+          return;
+        }
+
+        ocultarError(error);
+        campoPass.value = '';
+        if (alEntrar) alEntrar(res.plantel);
+      });
     });
   }
 
+  /* La lista de credenciales de demostración sólo tiene sentido mientras
+     no hay servidor. Con la conexión configurada desaparece: publicar un
+     sitio real que ofrece contraseñas de prueba sería un despropósito. */
   function listarDemo(campoUsuario, campoPass, error) {
+    var caja = document.getElementById('demo-credenciales');
+    if (T.nubeActiva()) { if (caja) caja.hidden = true; return; }
+
     var cajaPlanteles = document.getElementById('demo-lista');
     var cajaSupervisor = document.getElementById('demo-supervisor');
     if (!cajaPlanteles) return;

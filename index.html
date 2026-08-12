@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=1.2.1">
+<link rel="stylesheet" href="css/estilos.css?v=1.14.0">
 </head>
 <body>
 
@@ -75,6 +75,14 @@
 <div id="pantalla-app" class="app" hidden>
 
   <aside class="barra">
+    <!-- Repliega el menú para dar toda la pantalla al contenido; queda una
+         franja delgada con este mismo botón para volver a desplegarlo. -->
+    <button type="button" class="barra__plegar" id="btn-plegar"
+            aria-controls="pantalla-app" aria-expanded="true" title="Replegar el menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      <span class="sr-solo">Replegar el menú</span>
+    </button>
+
     <div class="barra__marca">
       <div class="barra__logo" data-logo-sep data-logo-variante="panel"></div>
       <div class="barra__nombre">
@@ -85,8 +93,16 @@
 
     <div class="barra__plantel" id="barra-plantel"></div>
     <div class="barra__ciclo" id="barra-ciclo"></div>
+    <div class="barra__sinc" id="barra-sincronia" hidden></div>
 
     <nav class="nav" id="nav-modulos" aria-label="Módulos"></nav>
+
+    <!-- Autoría del artefacto. Persiste con cualquier cuenta —plantel o
+         supervisión— porque no es el usuario en sesión, es quien lo hizo. -->
+    <p class="barra__autoria">
+      <span class="barra__autoria-nombre">Eliseo Anaya Dorantes</span>
+      <span class="barra__autoria-cargo">Supervisor SEMS en el Estado de México</span>
+    </p>
 
     <div class="barra__pie">
       <button type="button" class="barra__accion" id="btn-salir">
@@ -112,16 +128,20 @@
 <div class="aviso" id="aviso" hidden></div>
 
 <!-- ============================ SCRIPTS ============================ -->
-<script src="assets/logo-sep.js?v=1.2.1"></script>
-<script src="js/estado.js?v=1.2.1"></script>
-<script src="js/logo.js?v=1.2.1"></script>
-<script src="js/login.js?v=1.2.1"></script>
-<script src="js/datos-generales.js?v=1.2.1"></script>
-<script src="js/indicadores.js?v=1.2.1"></script>
-<script src="js/arbol-problemas.js?v=1.2.1"></script>
-<script src="js/arbol-objetivos.js?v=1.2.1"></script>
-<script src="js/tabla-estrategias.js?v=1.2.1"></script>
-<script src="js/impresion.js?v=1.2.1"></script>
-<script src="js/app.js?v=1.2.1"></script>
+<script src="assets/logo-sep.js?v=1.14.0"></script>
+<script src="assets/config.js?v=1.14.0"></script>
+<script src="js/nube.js?v=1.14.0"></script>
+<script src="js/estado.js?v=1.14.0"></script>
+<script src="js/logo.js?v=1.14.0"></script>
+<script src="js/login.js?v=1.14.0"></script>
+<script src="js/datos-generales.js?v=1.14.0"></script>
+<script src="js/indicadores.js?v=1.14.0"></script>
+<script src="js/arbol-comun.js?v=1.14.0"></script>
+<script src="js/arbol-problemas.js?v=1.14.0"></script>
+<script src="js/arbol-objetivos.js?v=1.14.0"></script>
+<script src="js/tabla-estrategias.js?v=1.14.0"></script>
+<script src="js/seguimiento.js?v=1.14.0"></script>
+<script src="js/impresion.js?v=1.14.0"></script>
+<script src="js/app.js?v=1.14.0"></script>
 </body>
 </html>
