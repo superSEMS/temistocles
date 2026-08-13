@@ -18,22 +18,36 @@ var SECRET = 'PON-AQUI-TU-FRASE-SECRETA';
    Sin esto la pérdida sería silenciosa: Sheets recorta y no avisa. */
 var TROZO = 40000;
 
+/* Número de versión del backend. No cumple ninguna función interna: sirve
+   para saber desde fuera qué código está realmente publicado. Guardar el
+   código NO lo publica —hay que crear una versión nueva de la implementación—
+   y sin este dato la única forma de notarlo era medir el tiempo y deducirlo. */
+var VERSION_BACKEND = '1.1';
+
 /* ============================ Punto de entrada ============================ */
 
 function doGet(e) {
-  return json_({ ok: true, msg: 'API de Temístocles activa.' });
+  return json_({ ok: true, msg: 'API de Temístocles activa.', version: VERSION_BACKEND });
 }
 
 function doPost(e) {
+  /* El candado serializa los guardados. Antes se pedía sin mirar si se había
+     obtenido: si dos planteles guardaban a la vez y uno no lo conseguía,
+     escribía igual y podía dejar la hoja inconsistente. */
   var lock = LockService.getScriptLock();
-  try { lock.tryLock(25000); } catch (_) {}
+  var conCandado = false;
+  try { conCandado = lock.tryLock(25000); } catch (_) { conCandado = false; }
+
   try {
     var req = JSON.parse(e.postData.contents);
+    if (!conCandado && req.accion === 'push') {
+      return json_({ ok: false, error: 'El servidor estaba ocupado. Se reintentará en unos segundos.', ocupado: true });
+    }
     asegurarHojas_();
 
     switch (req.accion) {
       case 'ping':
-        return json_({ ok: true, cuentas: contarUsuarios_() });
+        return json_({ ok: true, cuentas: contarUsuarios_(), version: VERSION_BACKEND });
 
       case 'login':
         return json_(login_(req));
@@ -175,19 +189,42 @@ function conSesion_(req, fn) {
 
 /* ============================ Datos por plantel ============================ */
 
-function filasDe_(sh, usuario) {
-  var v = sh.getDataRange().getValues(), out = [];
+/* Sustituye de golpe todas las filas de un plantel en una hoja.
+
+   Antes esto borraba fila por fila, y ahí estaba el problema: cada borrado
+   es una operación independiente contra Google. Un plantel con su árbol
+   completo son unas cuarenta y tantas filas, y el guardado se iba a 15-20
+   segundos —tanto que el navegador llegaba a rendirse y avisaba «sin
+   conexión» con la red en perfecto estado.
+
+   Ahora se lee la hoja una vez, se arma en memoria cómo debe quedar y se
+   escribe de una sola vez. Tres operaciones en lugar de cuarenta y seis. */
+function reemplazarBloque_(sh, usuario, nuevas, columnas) {
+  var v = sh.getDataRange().getValues();
+  var filasAntes = Math.max(0, v.length - 1);
+  var objetivo = String(usuario).toLowerCase();
+
+  /* Se conservan intactas las filas de los demás planteles. */
+  var cuerpo = [];
   for (var i = 1; i < v.length; i++) {
-    if (String(v[i][0]).toLowerCase() === String(usuario).toLowerCase()) out.push(i + 1);
+    if (String(v[i][0]).toLowerCase() !== objetivo) cuerpo.push(ajustar_(v[i], columnas));
   }
-  return out;
+  for (var j = 0; j < nuevas.length; j++) cuerpo.push(ajustar_(nuevas[j], columnas));
+
+  if (cuerpo.length) sh.getRange(2, 1, cuerpo.length, columnas).setValues(cuerpo);
+
+  /* Si ahora hay menos filas que antes, el sobrante se elimina en una sola
+     llamada en vez de una por fila. */
+  var sobrante = filasAntes - cuerpo.length;
+  if (sobrante > 0) sh.deleteRows(2 + cuerpo.length, sobrante);
 }
 
-/* Borra de abajo hacia arriba: al revés, cada borrado recorre las filas
-   siguientes y los índices dejan de corresponder. */
-function borrarFilas_(sh, filas) {
-  filas.sort(function (a, b) { return b - a; });
-  for (var i = 0; i < filas.length; i++) sh.deleteRow(filas[i]);
+/* Iguala el ancho de una fila al de la hoja: si alguien añadió una columna a
+   mano, `setValues` fallaría por desajuste de dimensiones. */
+function ajustar_(fila, columnas) {
+  var out = [];
+  for (var i = 0; i < columnas; i++) out.push(fila[i] === undefined ? '' : fila[i]);
+  return out;
 }
 
 function leerDatos_(usuario) {
@@ -205,7 +242,6 @@ function leerDatos_(usuario) {
 }
 
 function guardarDatos_(usuario, datos) {
-  var sh = hoja_('datos');
   var texto = JSON.stringify(datos || {});
   var ahora = new Date();
 
@@ -215,8 +251,7 @@ function guardarDatos_(usuario, datos) {
   }
   if (!nuevas.length) nuevas.push([usuario, 1, '{}', ahora]);
 
-  borrarFilas_(sh, filasDe_(sh, usuario));
-  sh.getRange(sh.getLastRow() + 1, 1, nuevas.length, 4).setValues(nuevas);
+  reemplazarBloque_(hoja_('datos'), usuario, nuevas, 4);
 }
 
 /* ============================ Tablas de consulta ============================
@@ -228,10 +263,7 @@ function guardarDatos_(usuario, datos) {
 function txt_(v) { return v === null || v === undefined ? '' : String(v); }
 
 function reemplazarFilas_(nombre, usuario, filas, columnas) {
-  var sh = hoja_(nombre);
-  borrarFilas_(sh, filasDe_(sh, usuario));
-  if (!filas.length) return;
-  sh.getRange(sh.getLastRow() + 1, 1, filas.length, columnas).setValues(filas);
+  reemplazarBloque_(hoja_(nombre), usuario, filas, columnas);
 }
 
 function volcarTablas_(usuario, d) {

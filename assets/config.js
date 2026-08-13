@@ -16,5 +16,5 @@
    ========================================================================== */
 
 window.TEMIS_CONFIG = {
-  api: 'https://script.google.com/macros/s/AKfycbw620JYP-77361VlMBOOhhBPuYcW6q72Ar_sTv183UpTVkf3TF7pKbJu_X-hspsXCcRbA/exec'
+  api: 'https://script.google.com/macros/s/AKfycbxR8lKE91ZWNdpla0cOgL-mc9YXPK9Oif7-7neoeOvO3BlwKqh1DmKbfmzEQRv47TS0tA/exec'
 };

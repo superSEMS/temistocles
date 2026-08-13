@@ -24,8 +24,11 @@
   var URL_API = String(cfg.api || '').trim();
 
   /* Tiempo máximo de espera. Sin esto, un plantel con red intermitente ve
-     la herramienta congelada sin saber por qué. */
-  var ESPERA_MS = 20000;
+     la herramienta congelada sin saber por qué.
+     Holgado a propósito: con 20 s, un guardado lento se daba por perdido y se
+     anunciaba «sin conexión» teniendo la red intacta. Más vale esperar de más
+     que mentirle a quien está capturando. */
+  var ESPERA_MS = 45000;
 
   function activa() { return !!URL_API; }
 

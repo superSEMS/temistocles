@@ -578,6 +578,10 @@ window.Temistocles = (function () {
      encimarían envíos sin necesidad; con 3 s la captura sigue sintiéndose
      inmediata y se manda la mitad de veces. */
   var ESPERA_ENVIO_MS = 3000;
+  /* Reintento tras un fallo, con espera creciente: si el servidor está caído
+     no tiene sentido insistir cada quince segundos indefinidamente. */
+  var REINTENTOS_MS = [15000, 30000, 60000];
+  var intentosFallidos = 0;
   var relojEnvio = null;
   var enviando = false;
   /* Hubo cambios mientras un envío estaba en vuelo. Sin esto se quedaban sin
@@ -627,6 +631,7 @@ window.Temistocles = (function () {
       if (r.ok) {
         /* Llegaron cambios mientras esto viajaba: van en un segundo envío,
            y la marca de pendiente sigue puesta hasta que ése confirme. */
+        intentosFallidos = 0;
         if (sucio && sesion && sesion.usuario === s.usuario) { enviarAhora(); return; }
         marcarPendiente(s.usuario, false);
         avisarSincronia('listo', 'Guardado en Google');
@@ -636,9 +641,22 @@ window.Temistocles = (function () {
         avisarSincronia('sesion', 'La sesión caducó: vuelve a entrar');
         return;
       }
-      /* Red caída: el trabajo sigue completo en este navegador. */
-      avisarSincronia('sinred', 'Sin conexión — guardado en este equipo');
+      /* El trabajo sigue completo en este navegador; lo único que falló fue
+         el envío. Se distingue el corte de red del error del servidor: decir
+         «sin conexión» cuando la red está intacta manda a buscar el problema
+         al lugar equivocado. */
+      reintentar(r.red
+        ? 'Sin conexión — guardado en este equipo'
+        : 'No se pudo guardar en Google — se reintenta solo');
     });
+  }
+
+  function reintentar(mensaje) {
+    var espera = REINTENTOS_MS[Math.min(intentosFallidos, REINTENTOS_MS.length - 1)];
+    intentosFallidos++;
+    avisarSincronia('sinred', mensaje);
+    clearTimeout(relojEnvio);
+    relojEnvio = setTimeout(enviarAhora, espera);
   }
 
   /* Trae la copia de Google al entrar. Si hay trabajo local sin enviar,
@@ -651,7 +669,14 @@ window.Temistocles = (function () {
     window.TemisNube.traer(sesion, function (r) {
       if (!r.ok) {
         if (r.autenticacion) { avisarSincronia('sesion', 'La sesión caducó: vuelve a entrar'); return; }
-        avisarSincronia('sinred', 'Sin conexión — trabajando con la copia de este equipo');
+        /* No se pudo traer la copia de Google. Se sigue trabajando con la de
+           aquí y se reintenta, salvo que ya haya captura sin enviar: en ese
+           caso manda el envío, que es lo que protege el trabajo nuevo. */
+        avisarSincronia('sinred', r.red
+          ? 'Sin conexión — trabajando con la copia de este equipo'
+          : 'No se pudo consultar a Google — se reintenta solo');
+        clearTimeout(relojEnvio);
+        relojEnvio = setTimeout(sincronizarDesdeNube, 20000);
         return;
       }
       if (r.datos && typeof r.datos === 'object') {
